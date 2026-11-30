@@ -93,9 +93,76 @@
   function safeFillRandom(u8){ try{ if(!(crypto&&crypto.getRandomValues)) return; for(let i=0;i<u8.byteLength;i+=65536){ crypto.getRandomValues(u8.subarray(i,Math.min(i+65536,u8.byteLength))); } }catch(_){} }
 
   // ===== tests =====
-  function testPing(samples=4){ const arr=[]; const one=()=>{ const t0=performance.now(); return fetchWithTimeout(CF_DOWN+'1',{cache:'no-store',mode:'cors'},1200).then(()=>arr.push(performance.now()-t0)).catch(()=>arr.push(1200)); }; let p=Promise.resolve(); for(let i=0;i<samples;i++) p=p.then(one); return p.then(()=>{ const mean=arr.length?arr.reduce((a,b)=>a+b,0)/arr.length:Infinity; const jit=arr.length?Math.sqrt(arr.map(x=>(x-mean)**2).reduce((a,b)=>a+b,0)/arr.length):Infinity; return {pingMs:mean,jitterMs:jit}; }); }
-  function testDownload(ms=3500, parallel=3){ let loaded=0; const start=performance.now(), end=start+ms; let dlEMA=null; function run(){ return new Promise((resolve)=>{ (function loop(){ if(performance.now()>=end){ resolve(); return; } const size=1024*1024; const remaining=end-performance.now(); if(remaining<=0){ resolve(); return; } const c=('AbortController' in window)?new AbortController():null; const abortT=c?setTimeout(()=>c.abort(),remaining):null; fetch(CF_DOWN+size,Object.assign({cache:'no-store',mode:'cors'},c?{signal:c.signal}:{})) .then(r=>{ if(r.body&&r.body.getReader){ const reader=r.body.getReader(); return (function pump(){ return reader.read().then(({done,value})=>{ if(done) return; if(value) loaded+=value.byteLength*8; if(performance.now()>=end){ reader.cancel(); return; } return pump(); }).catch(()=>{}); })(); } return r.arrayBuffer().then(b=>{ if(b&&b.byteLength) loaded+=b.byteLength*8; }); }) .catch(()=>{}) .finally(()=>{ if(abortT) clearTimeout(abortT); const elapsed=(performance.now()-start)/1000; const mbps=bitsToMbps(loaded/Math.max(elapsed,0.001)); dlEMA=dlEMA==null?mbps:(dlEMA*0.8+mbps*0.2); line.push(dlEMA); loop(); }); })(); }); } const ps=[]; for(let k=0;k<parallel;k++) ps.push(run()); return Promise.all(ps).then(()=>{ const elapsed=(performance.now()-start)/1000; return {downMbps:bitsToMbps(loaded/Math.max(elapsed,0.001))}; }); }
-  function testUpload(ms=2500, parallel=2){ const payload=new Uint8Array(64*1024); safeFillRandom(payload); let sent=0; const start=performance.now(), end=start+ms; let usingBeacon=false; setTimeout(()=>{ if(sent===0 && 'sendBeacon' in navigator){ usingBeacon=true; const n=$('uplNote'); if(n) n.textContent='using beacon fallback'; } },1000); function run(){ return new Promise((resolve)=>{ (function loop(){ if(performance.now()>=end){ resolve(); return; } if(usingBeacon && navigator.sendBeacon){ try{ if(navigator.sendBeacon(CF_UP,payload)) sent+=payload.byteLength*8; }catch(_){} setTimeout(loop,0); return; } fetchWithTimeout(CF_UP,{method:'POST',mode:'cors',cache:'no-store',headers:{'Content-Type':'application/octet-stream'},body:payload},1500).then(()=>{ sent+=payload.byteLength*8; }).catch(()=>{}).finally(()=>loop()); })(); }); } const ps=[]; for(let k=0;k<parallel;k++) ps.push(run()); return Promise.all(ps).then(()=>({upMbps: bitsToMbps(sent/(ms/1000))})); }
+  function testPing(samples=4){ const arr=[]; const one=()=>{ const t0=performance.now(); return fetchWithTimeout(CF_DOWN+'1',{cache:'no-store',mode:'cors'},1200).then(r=>{ if(!r.ok) throw new Error('Ping request failed'); arr.push(performance.now()-t0); }); }; let p=Promise.resolve(); for(let i=0;i<samples;i++) p=p.then(one); return p.then(()=>{ const mean=arr.reduce((a,b)=>a+b,0)/arr.length; const jit=Math.sqrt(arr.map(x=>(x-mean)**2).reduce((a,b)=>a+b,0)/arr.length); return {pingMs:mean,jitterMs:jit}; }); }
+  async function testDownload(ms=3500, parallel=3){
+    let loaded=0, failed=false, dlEMA=null;
+    const start=performance.now(), end=start+ms;
+    async function run(){
+      while(!failed && performance.now()<end){
+        const remaining=end-performance.now(); if(remaining<=0) break;
+        const controller=('AbortController' in window)?new AbortController():null;
+        const timer=controller?setTimeout(()=>controller.abort(),remaining):null;
+        try{
+          const response=await fetch(CF_DOWN+1024*1024,Object.assign({cache:'no-store',mode:'cors'},controller?{signal:controller.signal}:{}));
+          if(!response.ok) throw new Error('Download request failed: HTTP '+response.status);
+          if(response.body && response.body.getReader){
+            const reader=response.body.getReader();
+            while(true){
+              const {done,value}=await reader.read(); if(done) break;
+              if(value) loaded+=value.byteLength*8;
+              if(performance.now()>=end){ await reader.cancel(); break; }
+            }
+          }else{
+            const data=await response.arrayBuffer(); loaded+=data.byteLength*8;
+          }
+          const mbps=bitsToMbps(loaded/Math.max((performance.now()-start)/1000,0.001));
+          dlEMA=dlEMA==null?mbps:dlEMA*0.8+mbps*0.2; line.push(dlEMA);
+        }catch(error){
+          if(error.name!=='AbortError' || performance.now()<end-10){ failed=true; throw error; }
+        }finally{ if(timer) clearTimeout(timer); }
+      }
+    }
+    const results=await Promise.allSettled(Array.from({length:parallel},()=>run()));
+    const failure=results.find(result=>result.status==='rejected'); if(failure) throw failure.reason;
+    if(!loaded) throw new Error('Download test failed: no data received');
+    return {downMbps:bitsToMbps(loaded/((performance.now()-start)/1000))};
+  }
+  async function testUpload(ms=2500, parallel=2){
+    const payload=new Uint8Array(64*1024); safeFillRandom(payload);
+    let sent=0, lastError, failed=false;
+    const start=performance.now(), end=start+ms;
+    async function run(){
+      while(!failed && performance.now()<end){
+        const remaining=end-performance.now();
+        if(remaining<=0) break;
+        try{
+          const response=await fetchWithTimeout(CF_UP,{method:'POST',cache:'no-store',headers:{'Content-Type':'application/octet-stream'},body:payload},Math.min(1500,remaining));
+          if(!response.ok) throw new Error('Upload request failed: HTTP '+response.status);
+          sent+=payload.byteLength*8;
+        }catch(error){
+          lastError=error;
+          if(error.name!=='AbortError' || performance.now()<end-10){ failed=true; throw error; }
+        }
+      }
+    }
+    const results=await Promise.allSettled(Array.from({length:parallel},()=>run()));
+    const failure=results.find(result=>result.status==='rejected'); if(failure) throw failure.reason;
+    if(!sent) throw new Error('Upload test failed: '+(lastError ? lastError.message : 'no completed uploads'));
+    return {upMbps:bitsToMbps(sent/((performance.now()-start)/1000))};
+  }
+
+  function showRecommendation(result){
+    const el=$('resultRecommendation'); if(!el) return;
+    let href, text;
+    if(result.downMbps<1.2 || result.upMbps<1.2){
+      href='/blog/how-much-bandwidth-zoom.html'; text='Your bandwidth may be too low for video calls. See the bandwidth guide.';
+    }else if(result.pingMs>80 || result.jitterMs>20){
+      href='/blog/lowering-latency-hybrid-teams.html'; text='Your latency or jitter is elevated. Learn how to improve connection stability.';
+    }else{
+      href='/bandwidth-calculator.html'; text='Planning multiple calls? Estimate the bandwidth your household needs.';
+    }
+    el.href=href; el.textContent=text; el.hidden=false;
+  }
 
   function runDemo(){ const ping=metricValue('pingVal',140); const jitter=metricValue('jitterVal',40); line.clear(); let cur=5, steps=140, i=0; (function tick(){ const target=i<90?Math.min(180,cur+Math.random()*6):Math.max(40,cur-Math.random()*3); cur=Math.max(5,Math.min(200,target)); line.push(cur); setScoreTarget(scoreConnection({downMbps:cur,upMbps:0.8,pingMs:ping,jitterMs:jitter})); i++; if(i<steps){ setTimeout(tick,35); return; } const dl=Math.max(30,Math.min(200,cur+(Math.random()*10-5))); const ul=0.8+Math.random()*1.2; animateCounter($('dlVal'), dl, 900); animateCounter($('ulVal'), ul, 900); const all={downMbps:dl,upMbps:ul,pingMs:ping,jitterMs:jitter}; setScoreTarget(scoreConnection(all)); $('scoreBadge').textContent=qualityLabel(all); $('verdict').textContent=verdictText(all)+' (demo)'; })(); }
 
@@ -119,6 +186,7 @@
     line.clear(); csvData.results=[];
     const ver=$('verdict'); if(ver) ver.textContent='—';
     const badge=$('scoreBadge'); if(badge) badge.textContent='—';
+    const recommendation=$('resultRecommendation'); if(recommendation) recommendation.hidden=true;
     setScoreTarget(0);
     try{
       const p=await testPing(4);
@@ -132,6 +200,7 @@
       setScoreTarget(scoreConnection(all));
       if(badge) badge.textContent=qualityLabel(all);
       if(ver) ver.textContent=verdictText(all);
+      showRecommendation(all);
       addResult('Download (Mbps)',d.downMbps.toFixed(2));
       addResult('Upload (Mbps)',u.upMbps.toFixed(2));
       addResult('Ping (ms)',p.pingMs.toFixed(2));

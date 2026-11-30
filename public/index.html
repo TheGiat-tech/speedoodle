@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Speedoodle: The Ultimate Video Call Quality Test for Zoom & Meet</title>
-  <meta name="description" content="Experiencing lag or poor quality on your video calls? Speedoodle is a free tool to test your internet connection's speed, jitter, and packet loss to diagnose issues with Zoom, Google Meet, and Teams." />
+  <meta name="description" content="Experiencing lag on video calls? Test your download, upload, latency, and jitter with Speedoodle and explore tips for Zoom, Google Meet, and Teams." />
   <link rel="canonical" href="https://www.speedoodle.com/" />
   <link rel="alternate" hreflang="en" href="https://www.speedoodle.com/" />
   <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" />
@@ -175,7 +175,7 @@
       <h1>Is Your Internet Ready for Flawless Video Calls?</h1>
       <p class="tagline">Accurately measure your download, upload, ping, and jitter to ensure crystal-clear quality on Zoom, Google Meet, and Microsoft Teams.</p>
       <h2 style="margin-top:24px;font-size:22px;color:var(--text)">Diagnose Lag, Jitter, and Connection Issues</h2>
-      <p style="margin-top:12px;color:var(--muted);max-width:800px;margin-left:auto;margin-right:auto;line-height:1.6">Poor video quality is often caused by slow speeds, high jitter, or packet loss. Our WebRTC-based test checks these key metrics to see if your connection is stable enough for platforms like Zoom, Google Meet, and Microsoft Teams.</p>
+      <p style="margin-top:12px;color:var(--muted);max-width:800px;margin-left:auto;margin-right:auto;line-height:1.6">Poor video quality can be caused by slow speeds, high jitter, or packet loss. This test estimates speed, latency, and jitter using HTTP requests; it does not measure packet loss or connect to your video call provider.</p>
     </header>
 
     <section class="how-it-works">
@@ -255,9 +255,10 @@
       </div>
     </section>
 
-    <section class="card" style="margin:18px 0 8px">
+    <section class="card" style="margin:18px 0 8px" aria-live="polite">
       <h3 style="margin:0 0 10px;color:var(--muted);font-size:14px">Connection Status</h3>
       <div id="verdict" style="color:#c4d0e0;font-size:14px">—</div>
+      <a id="resultRecommendation" href="/bandwidth-calculator.html" hidden style="margin-top:12px;color:var(--teal)"></a>
     </section>
 
     <section class="card" style="margin:18px 0 8px">
@@ -267,6 +268,7 @@
 
     <section class="blog-section" aria-labelledby="blog-heading">
       <h2 id="blog-heading">Latest from the Speedoodle Blog</h2>
+      <p><a href="/bandwidth-calculator.html" style="color:var(--teal)">Estimate bandwidth for simultaneous video calls</a></p>
       <p class="blog-intro">Deepen your troubleshooting skills with guides that expand on what you learn from the Speedoodle speed test.</p>
       <div class="blog-grid">
         <article class="blog-card">
@@ -281,7 +283,7 @@
         </article>
         <article class="blog-card">
           <h3><a href="/blog/understanding-packet-loss-video-meetings.html">Understanding Packet Loss in Video Meetings</a></h3>
-          <p>Spot packet loss symptoms in your Speedoodle charts and apply fixes before your next client presentation.</p>
+          <p>Learn about packet loss symptoms and ways to troubleshoot them before your next client presentation.</p>
           <a href="/blog/understanding-packet-loss-video-meetings.html" aria-label="Read Understanding Packet Loss in Video Meetings">Get troubleshooting tips →</a>
         </article>
       </div>
@@ -303,7 +305,7 @@
 
       <div class="faq-item">
         <h3>How do I fix video call connection issues?</h3>
-        <p>Start by running our test to identify the problem (speed, jitter, or packet loss). Common fixes include moving closer to your WiFi router, using a wired Ethernet connection, or closing other bandwidth-heavy applications.</p>
+        <p>Start by checking speed and jitter. This test does not measure packet loss. Common fixes include moving closer to your WiFi router, using a wired Ethernet connection, or closing other bandwidth-heavy applications.</p>
       </div>
     </section>
 
@@ -312,8 +314,8 @@
 <p>
         Speedoodle 🚀 was designed as a practical toolkit for anyone who relies on live video. When you press
         the green <strong>GO</strong> button our test opens multiple secure connections to strategically chosen
-        edge servers. The browser downloads and uploads randomized data blocks that simulate a real Zoom or
-        Google Meet session instead of a simple file transfer. That approach lets us evaluate how your
+        edge servers. The browser downloads and uploads data blocks over HTTP. This is not a simulation of a Zoom or
+        Google Meet session, but it can help you estimate how your
         connection behaves under pressure and helps you understand whether home Wi-Fi, an office network, or a
         temporary coworking space is robust enough for client meetings. Throughout the run we capture precise
         timestamps that allow the app to calculate throughput, latency and jitter in near real time without ever
@@ -340,12 +342,9 @@
       </p>
       <h3>Understanding Ping and Jitter</h3>
       <p>
-        Ping (latency) indicates how quickly data packets travel from your device to the conference platform and
-        back again. Under 50 ms usually feels instant, while anything above 120 ms can cause awkward pauses. Jitter
-        measures the variation between those packets. Imagine a conversation where every fifth word arrives late;
-        that is the effect of jitter on a video call. Speedoodle polls the network repeatedly to surface the
-        highest spike as well as the average so that you can differentiate between a one-off blip and a systemic
-        stability problem. If jitter stays elevated, the checklist below offers ways to tame wireless noise, adjust
+        Ping here is the average round-trip time of HTTP requests to the test server, not your conference platform.
+        Jitter is the variation in those request times. These short samples are estimates and may differ from
+        measurements taken during a video call. If jitter stays elevated, the checklist below offers ways to tame wireless noise, adjust
         QoS rules on your router, or schedule calls outside of busy household hours.
       </p>
     </section>
@@ -428,8 +427,8 @@
           real-world video conferencing behavior, which may surface latency or jitter issues that generic tests miss.</p>
       </details>
       <details>
-        <summary><strong>What should I do if packet loss appears during the test?</strong></summary>
-        <p>Packet loss often points to overloaded routers or noisy Wi-Fi. Try switching to Ethernet, reducing the
+        <summary><strong>Does this test measure packet loss?</strong></summary>
+        <p>No. Packet loss often points to overloaded routers or noisy Wi-Fi. Try switching to Ethernet, reducing the
           number of active devices, or consulting our <a href="/blog/understanding-packet-loss-video-meetings.html">packet loss
           troubleshooting guide</a> for advanced fixes.</p>
       </details>

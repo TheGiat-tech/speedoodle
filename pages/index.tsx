@@ -1,5 +1,5 @@
 import Head from 'next/head';
-import ManualAdSense from '../components/ManualAdSense';
+import Script from 'next/script';
 
 export default function Home() {
   return (
@@ -52,11 +52,6 @@ export default function Home() {
         </div>
         <div id="busy" className="busy" role="status">Testing...</div>
 
-        {/* Strategic Ad Placement 1: Directly below the GO button component */}
-        <div style={{ margin: '24px auto', maxWidth: '1200px' }}>
-          <ManualAdSense />
-        </div>
-
         <section className="card" style={{ marginTop: '14px' }}>
           <h3 style={{ margin: '0 0 10px', color: 'var(--muted)', fontSize: '14px' }}>Live Speed Graph</h3>
           <div className="chart"><canvas id="speedCanvas"></canvas><div id="speedTip"></div></div>
@@ -97,11 +92,28 @@ export default function Home() {
           </div>
         </section>
 
-        {/* Strategic Ad Placement 2: Directly below the Call Quality Score results area */}
-        <div style={{ margin: '24px auto', maxWidth: '1200px' }}>
-          <ManualAdSense />
-        </div>
+        <section className="card" style={{ marginTop: '18px' }} aria-live="polite">
+          <h3>Connection Status</h3>
+          <div id="verdict">—</div>
+          <a id="resultRecommendation" href="/bandwidth-calculator.html" hidden />
+        </section>
+        <p><a href="/bandwidth-calculator.html">Estimate bandwidth for simultaneous video calls</a></p>
+        <p>Ping and jitter are estimates based on HTTP requests to the test server, not your video call provider. This test does not measure packet loss.</p>
       </div>
+      <style>{`
+        .chart { position: relative; height: 260px; }
+        .chart canvas, .gauge canvas { width: 100%; height: 100%; }
+        #speedTip { position: absolute; display: none; }
+        .gauge { position: relative; height: 200px; }
+        .score { position: absolute; inset: 0; display: grid; place-items: center; }
+        .busy { display: none; }
+        .busy.show { display: block; }
+        @media (max-width: 860px) {
+          .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+          .grid-4 { grid-template-columns: 1fr !important; }
+        }
+      `}</style>
+      <Script src="/speedtest.js" strategy="afterInteractive" />
     </>
   );
 }

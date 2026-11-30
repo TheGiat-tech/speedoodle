@@ -4,18 +4,23 @@
 
 ## הרצה מקומית
 ```bash
-npx serve .
-# או
-python3 -m http.server 9000
+npm install
+npm run build
+npx next start
 ```
-ואז לפתוח את [http://localhost:9000](http://localhost:9000)
+ואז לפתוח את [http://localhost:3000](http://localhost:3000). בדיקת ההעלאה דורשת את נקודת הקצה `/api/upload` ואינה פועלת באמצעות שרת קבצים סטטיים בלבד.
+
+בדיקת הווידאו מודדת מהירות ו־HTTP latency/jitter לשרת הבדיקה, ולא packet loss או את החיבור לשרתי Zoom/Meet. מחשבון רוחב הפס מציג הערכה בלבד.
+
+## מודעות
+סקריפט AdSense נטען בדפים; מודעות אוטומטיות תלויות בהגדרות ובאישור בחשבון AdSense. יחידות ידניות בדפים המשניים מושבתות כברירת מחדל: כדי להפעילן יש להגדיר בזמן הבנייה `NEXT_PUBLIC_ADSENSE_SLOT` עם מזהה יחידה אמיתי. יש לוודא הצגה, מרחק מכפתורים ויציבות פריסה בפריסה בפועל.
 
 ## פריסה ל-Vercel
 1. היכנס ל-[Vercel](https://vercel.com) → Import Project
 2. בחר את הריפו `speedoodle`
-3. Framework = **Other**
-4. Build Command = ריק
-5. Output Directory = `.`
+3. Framework = **Next.js**
+4. השתמש בהגדרות הבנייה והפלט של Next.js
+5. הגדר את משתני הסביבה הנדרשים ב-Vercel
 6. Deploy 🚀
 
 ## חיבור דומיין
