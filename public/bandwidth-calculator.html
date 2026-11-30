@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Video Call Bandwidth Calculator | Speedoodle</title>
+  <meta name="description" content="Estimate download and upload bandwidth for simultaneous video calls at home or work.">
+  <link rel="canonical" href="https://www.speedoodle.com/bandwidth-calculator.html">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #0b1020; color: #e6edf6; font: 16px/1.6 system-ui, sans-serif; }
+    main { max-width: 720px; margin: auto; padding: 32px 24px; }
+    a { color: #21d0c3; }
+    form, .result { background: #171e2b; border: 1px solid #2b3546; border-radius: 12px; padding: 24px; margin: 24px 0; }
+    label { display: block; margin-top: 16px; }
+    input, select, button { display: block; width: 100%; max-width: 320px; margin-top: 6px; padding: 10px; font: inherit; }
+    button { cursor: pointer; color: #00100f; background: #21d0c3; border: 0; border-radius: 6px; }
+    .result[hidden] { display: none; }
+  </style>
+</head>
+<body>
+  <main>
+    <a href="/">← Back to speed test</a>
+    <h1>Video Call Bandwidth Calculator</h1>
+    <p>Estimate the shared connection bandwidth needed for simultaneous video calls. Each call is assumed to use a separate device.</p>
+    <form id="bandwidthForm">
+      <label for="calls">Simultaneous calls</label>
+      <input id="calls" type="number" min="1" max="100" step="1" value="1" required>
+      <label for="quality">Video quality per call</label>
+      <select id="quality">
+        <option value="hd">HD 720p</option>
+        <option value="fullhd">Full HD 1080p</option>
+      </select>
+      <button type="submit">Calculate bandwidth</button>
+    </form>
+    <section id="result" class="result" aria-live="polite" hidden>
+      <h2>Estimated bandwidth</h2>
+      <p id="estimate"></p>
+    </section>
+    <p>Estimates use 1.2 Mbps download and upload per 720p call, or 3 Mbps download and 2.5 Mbps upload per 1080p call, plus 25% headroom. Actual requirements vary by application and call conditions. Add capacity for streaming, backups, and other devices; bandwidth alone does not guarantee call quality.</p>
+    <p><a href="/blog/how-much-bandwidth-zoom.html">Read the video call bandwidth guide</a></p>
+  </main>
+  <script src="/bandwidth-calculator.js" defer></script>
+</body>
+</html>

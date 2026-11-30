@@ -8,13 +8,13 @@
   <link rel="canonical" href="https://www.speedoodle.com/blog/understanding-packet-loss-video-meetings.html" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <meta property="og:title" content="Packet Loss Troubleshooting for Meetings – Speedoodle" />
-  <meta property="og:description" content="Learn what packet loss is, how to measure it alongside ping, jitter, and upload, and how to repair the network path for reliable calls." />
+  <meta property="og:description" content="Learn what packet loss is, how to measure it with a separate tool, and how to troubleshoot the network path." />
   <meta property="og:type" content="article" />
   <meta property="og:url" content="https://www.speedoodle.com/blog/understanding-packet-loss-video-meetings.html" />
   <meta property="og:image" content="https://www.speedoodle.com/images/packet-loss-explainer.svg" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Packet Loss Troubleshooting for Meetings – Speedoodle" />
-  <meta name="twitter:description" content="Use Speedoodle to find and resolve packet loss so your meetings stop freezing." />
+  <meta name="twitter:description" content="Learn about packet loss and how to troubleshoot freezing during meetings." />
   <meta name="twitter:image" content="https://www.speedoodle.com/images/packet-loss-explainer.svg" />
   <link rel="stylesheet" href="/site.css" />
   <script type="application/ld+json">
@@ -83,7 +83,7 @@
     <p>Loss can originate inside your home, at the ISP handoff, inside the provider backbone, or at the conferencing service itself. Understanding the difference keeps you from endlessly rebooting hardware when the issue lives upstream. Speedoodle gives you a clear snapshot of loss, ping, jitter, and throughput so you can isolate the problem.</p>
     <p>If latency also spikes, work through the best practices in <a href="/blog/lowering-latency-hybrid-teams.html">our latency guide for hybrid teams</a> to remove additional friction.</p>
     <h2>How to measure packet loss (ping, jitter, and upload included)</h2>
-    <p>Run the Speedoodle test and note the packet loss percentage along with ping and jitter. Record the time, connection type, and any background apps. Repeat the test over Ethernet and Wi-Fi to see whether the issue is local.</p>
+    <p>Speedoodle measures speed, HTTP latency, and jitter, but does not measure packet loss. Use a separate packet loss test or your video platform's network statistics to measure loss. Record the time, connection type, and any background apps, and compare Ethernet with Wi-Fi to help isolate the issue.</p>
     <p>Augment your results with command-line tools. On Windows use <code>pathping</code>; on macOS or Linux use <code>mtr</code>. Run the tool to Zoom or Teams domains for at least 100 packets. Compare the hop where loss first appears with your Speedoodle timeline. If loss starts immediately, focus on home wiring; if it appears at your ISP gateway, open a support ticket armed with the data.</p>
     <p>Keep a shared log that pairs each Speedoodle capture with symptoms described by teammates. Knowing that “loss spiked to 4% at 2:30 p.m. when accounting uploaded payroll files” makes root cause analysis straightforward.</p>
     <h2>How to fix or improve packet loss</h2>
