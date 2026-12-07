@@ -99,6 +99,20 @@ export default function Home() {
         </section>
         <p><a href="/bandwidth-calculator.html">Estimate bandwidth for simultaneous video calls</a></p>
         <p>Ping and jitter are estimates based on HTTP requests to the test server, not your video call provider. This test does not measure packet loss.</p>
+        <footer style={{ marginTop: '32px', paddingBottom: '24px', color: '#9aa6bd', fontSize: '12px' }}>
+          <a
+            href="https://althunt.io/compare/speedoodle-vs-speedtest"
+            target="_blank"
+            rel="noopener"
+          >
+            <img
+              src="https://althunt.io/api/badge/speedoodle-vs-speedtest.svg?style=badge-one&theme=dark"
+              alt="Featured on AltHunt"
+              width="180"
+              height="100"
+            />
+          </a>
+        </footer>
       </div>
       <style>{`
         .chart { position: relative; height: 260px; }
