@@ -100,7 +100,8 @@ export default function Home() {
         </section>
         <p>Platform requirements vary by call type. See <a href="https://support.zoom.com/hc/en/article?id=zm_kb&amp;sysparm_article=KB0066166">Zoom</a>, <a href="https://support.google.com/meet/answer/10620583?hl=en">Google Meet</a> and <a href="https://learn.microsoft.com/en-us/microsoftteams/prepare-network">Microsoft Teams</a> guidance.</p>
         <p><a href="/blog/how-much-bandwidth-zoom.html">Zoom bandwidth requirements</a> · <a href="/blog/how-to-fix-choppy-video-calls.html">Fix choppy video calls</a> · <a href="/blog/lowering-latency-hybrid-teams.html">Reduce latency for Teams</a></p>
-        <p><a href="/bandwidth-calculator.html">Estimate bandwidth for simultaneous video calls</a></p>
+        <p><a href="/bandwidth-calculator.html">Calculate home internet bandwidth for work, streaming and gaming</a></p>
+        <p><a href="/research.html">Speedoodle Internet Research Center</a> · <a href="/blog/">US home internet and remote work guides</a></p>
         <p>Ping and jitter are estimates based on HTTP requests to the test server, not your video call provider. This test does not measure packet loss.</p>
         <footer style={{ marginTop: '32px', paddingBottom: '24px', color: '#9aa6bd', fontSize: '12px' }}>
           <a
