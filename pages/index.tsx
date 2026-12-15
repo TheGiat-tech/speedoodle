@@ -132,6 +132,8 @@ export default function Home() {
         </footer>
       </div>
       <style>{`
+        @media(max-width:760px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important}.grid-4{grid-template-columns:1fr!important}.container{padding:16px!important}.tile{min-width:0}.value{overflow-wrap:anywhere}}
+
         .chart { position: relative; height: 260px; }
         .chart canvas, .gauge canvas { width: 100%; height: 100%; }
         #speedTip { position: absolute; display: none; }
