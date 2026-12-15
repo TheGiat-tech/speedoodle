@@ -13,7 +13,11 @@
     a { color: #21d0c3; }
     form, .result { background: #171e2b; border: 1px solid #2b3546; border-radius: 12px; padding: 24px; margin: 24px 0; }
     label { display: block; margin-top: 16px; }
-    input, select, button { display: block; width: 100%; max-width: 320px; margin-top: 6px; padding: 10px; font: inherit; }
+    input, select, button { display: block; width: 100%; margin-top: 6px; padding: 12px; font: inherit; min-height:44px; }
+    input,select{background:#101827;color:#e6edf6;border:1px solid #637087;border-radius:8px;color-scheme:dark}
+    form{padding:clamp(16px,4vw,24px)}
+    #estimate{font-size:clamp(19px,4vw,24px);font-weight:700}
+    :focus-visible{outline:2px solid #5ce3d4;outline-offset:3px}
     button { cursor: pointer; color: #00100f; background: #21d0c3; border: 0; border-radius: 6px; }
     .result[hidden] { display: none; }
   </style>
@@ -22,7 +26,7 @@
 <body>
   <main>
     <nav class="sd-nav" aria-label="Main navigation"><a class="sd-brand" href="/">Speedoodle</a><div class="sd-quick"><a href="/">Speed Test</a><a href="/bandwidth-calculator" aria-current="page">Calculator</a><a href="/research">Research</a><a href="/blog">Guides</a></div><details><summary>Menu</summary><div class="sd-menu"><span class="sd-group">Tests</span><a href="/">Speed Test</a><a href="/webcam-test">Webcam Test</a><a href="/microphone-test">Microphone Test</a><a href="/internet-stability-test">Internet Stability Test</a><a href="/bufferbloat-test">Bufferbloat Test</a><a href="/packet-loss-test">Peer Message Loss Test</a><span class="sd-group">Resources</span><a href="/bandwidth-calculator" aria-current="page">Home Internet Calculator</a><a href="/research">Research Center</a><a href="/blog">Guides</a><a href="/faq">FAQ</a><a href="/contact">Contact</a></div></details></nav>
-    <a href="/">← Back to speed test</a>
+    <p style="color:#b4c0d4;margin-bottom:0">Household planning tool</p>
     <h1>Home Internet &amp; Video Call Bandwidth Calculator</h1>
     <p>Estimate the capacity your household needs when people work, stream and play at the same time. Count active activities, not every connected device. Enter zero for activities you do not use.</p>
     <form id="bandwidthForm">
@@ -50,8 +54,8 @@
     <p>We add the assumed simultaneous activities in each direction, then multiply by your selected headroom. All rates below are Mbps download / upload. This is a capacity model, not a speed test.</p>
     <ul><li>Zoom one-to-one 720p: 1.2 / 1.2; group 720p: 1.8 / 2.6; 1080p: 3 / 3.8. See <a href="https://support.zoom.com/hc/en/article?id=zm_kb&amp;sysparm_article=KB0058323">Zoom Web App requirements</a>.</li><li>4K streaming: 15 / 0.5. Netflix recommends 15 Mbps downstream; the upload allowance is an illustrative assumption. <a href="https://help.netflix.com/en/node/306">Netflix guidance</a>.</li><li>Online gaming: 5 / 2; active browsing: 2 / 1. These are illustrative planning assumptions, not measured or universal requirements; use the extra traffic fields for downloads, backups or heavier use.</li></ul>
     <p>In the US, compare your estimate with the typical download and upload rates on your provider's Broadband Facts label. Check actual speeds at busy times. Consider latency, outages and Wi-Fi coverage separately.</p>
-    <p><a href="/research">See our reproducible scenario analysis and testing protocol</a> · <a href="/blog/">Explore home internet guides</a></p>
-    <p><a href="/blog/how-much-bandwidth-zoom.html">Read the video call bandwidth guide</a></p><h2>Related browser diagnostics</h2><ul><li><a href="/webcam-test">Webcam Test</a></li><li><a href="/microphone-test">Microphone Test</a></li><li><a href="/internet-stability-test">Internet Stability Test</a></li><li><a href="/bufferbloat-test">Bufferbloat Test</a></li><li><a href="/packet-loss-test">WebRTC Peer Message Loss Test</a></li></ul><p>The calculator runs locally; the network tools use synthetic test traffic.</p>
+    <p><a href="/research">See our reproducible scenario analysis and testing protocol</a> · <a href="/blog">Explore home internet guides</a></p>
+    <p><a href="/blog/how-much-bandwidth-zoom">Read the video call bandwidth guide</a></p><h2>Related browser diagnostics</h2><ul><li><a href="/webcam-test">Webcam Test</a></li><li><a href="/microphone-test">Microphone Test</a></li><li><a href="/internet-stability-test">Internet Stability Test</a></li><li><a href="/bufferbloat-test">Bufferbloat Test</a></li><li><a href="/packet-loss-test">WebRTC Peer Message Loss Test</a></li></ul><p>The calculator runs locally; the network tools use synthetic test traffic.</p>
   </main>
   <script src="/bandwidth-calculator.js" defer></script>
 </body>
