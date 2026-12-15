@@ -16,3 +16,8 @@
 .sd-nav .sd-group{display:block;margin:8px 8px 2px;color:#aebbd0;font-size:12px;text-transform:uppercase;letter-spacing:.06em}
 .sd-nav .sd-quick{display:flex;gap:16px;align-items:center;margin-left:auto}
 @media(max-width:720px){.sd-nav .sd-quick{display:none}.sd-nav{padding:9px 12px}.sd-nav .sd-menu{width:min(300px,calc(100vw - 72px))}}
+
+/* Prevent desktop shortcuts squeezing the menu on narrower tool pages. */
+.sd-nav .sd-quick{flex-wrap:wrap}
+.sd-nav .sd-menu{overscroll-behavior:contain}
+@media(max-width:900px){.sd-nav .sd-quick{display:none}}
