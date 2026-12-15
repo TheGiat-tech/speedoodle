@@ -70,7 +70,7 @@
     <section class="tldr">
       <h2 class="tldr-title">TL;DR</h2>
       <ul>
-        <li>Loss above 1% disrupts HD meetings; above 3% makes them unusable.</li>
+        <li>Even low packet loss may disrupt meetings; the impact depends on burst patterns, codec and recovery mechanisms. Speedoodle does not measure packet loss.</li>
         <li>Combine Speedoodle results with traceroutes to identify the hop causing errors.</li>
         <li>Fixes range from swapping cables to asking your ISP for a line quality repair.</li>
       </ul>
@@ -85,7 +85,7 @@
     <h2>How to measure packet loss (ping, jitter, and upload included)</h2>
     <p>Speedoodle measures speed, HTTP latency, and jitter, but does not measure packet loss. Use a separate packet loss test or your video platform's network statistics to measure loss. Record the time, connection type, and any background apps, and compare Ethernet with Wi-Fi to help isolate the issue.</p>
     <p>Augment your results with command-line tools. On Windows use <code>pathping</code>; on macOS or Linux use <code>mtr</code>. Run the tool to Zoom or Teams domains for at least 100 packets. Compare the hop where loss first appears with your Speedoodle timeline. If loss starts immediately, focus on home wiring; if it appears at your ISP gateway, open a support ticket armed with the data.</p>
-    <p>Keep a shared log that pairs each Speedoodle capture with symptoms described by teammates. Knowing that “loss spiked to 4% at 2:30 p.m. when accounting uploaded payroll files” makes root cause analysis straightforward.</p>
+    <p>Keep a shared log that pairs each Speedoodle capture with symptoms and separate packet-loss measurements from the meeting application's diagnostics. Knowing that “loss spiked to 4% at 2:30 p.m. when accounting uploaded payroll files” makes root cause analysis straightforward.</p>
     <h2>How to fix or improve packet loss</h2>
     <p>Work down the following checklist, testing with Speedoodle after each change to confirm improvement.</p>
     <ul class="checklist">
@@ -95,7 +95,7 @@
       <li>Enable QoS or Smart Queue Management to prioritize conferencing packets.</li>
       <li>Shut down cloud backups and bulk uploads during important meetings.</li>
     </ul>
-    <p>If loss remains above 1%, escalate. Share Speedoodle logs, traceroute output, and timestamps with your ISP or IT provider. Ask for noise level tests on copper lines or a node split if the neighborhood is congested. Businesses should consider redundant connections and automatic failover so meetings shift to a clean link without interruption.</p>
+    <p>If independently measured packet loss persists, escalate. Share the packet-loss measurements, Speedoodle logs, traceroute output, and timestamps with your ISP or IT provider. Ask for noise level tests on copper lines or a node split if the neighborhood is congested. Businesses should consider redundant connections and automatic failover so meetings shift to a clean link without interruption.</p>
     <section class="faq">
       <h2>Frequently asked questions</h2>
       <article>
