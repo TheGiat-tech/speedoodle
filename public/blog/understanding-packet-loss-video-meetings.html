@@ -68,13 +68,13 @@
     <p class="meta">By Speedoodle Research · January 12, 2025 · 8 minute read</p>
   </header>
   <main class="container article-body">
-    <p>Packet loss happens when data never reaches its destination. Video platforms try to recover, but sustained loss causes audio dropouts, blurred faces, and frustrated teams. The good news: precise measurements reveal exactly where the failure sits.</p>
+    <p>Packet loss happens when data never reaches its destination. Video platforms try to recover, but sustained loss causes audio dropouts, blurred faces, and frustrated teams. The good news: comparing independent measurements can help narrow down the possible causes.</p>
     <p class="cta">Measure your connection now with the <a href="https://www.speedoodle.com/">Speedoodle speed test</a> — see live ping, jitter, download and upload.</p>
     <section class="tldr">
       <h2 class="tldr-title">TL;DR</h2>
       <ul>
         <li>Even low packet loss may disrupt meetings; the impact depends on burst patterns, codec and recovery mechanisms. Speedoodle does not measure packet loss.</li>
-        <li>Combine Speedoodle results with traceroutes to identify the hop causing errors.</li>
+        <li>Combine Speedoodle results with media diagnostics and traceroutes; intermediate-hop responses alone cannot locate packet loss.</li>
         <li>Fixes range from swapping cables to asking your ISP for a line quality repair.</li>
       </ul>
     </section>
@@ -83,14 +83,14 @@
     </figure>
     <h2>What is packet loss and why it matters</h2>
     <p>Every video call splits your audio and video into packets. Packet loss means those packets vanish on the trip to the cloud or back to you. Short bursts cause momentary glitches; sustained loss forces conferencing apps to lower quality or drop the connection entirely. Loss also compounds jitter because retransmissions arrive out of order.</p>
-    <p>Loss can originate inside your home, at the ISP handoff, inside the provider backbone, or at the conferencing service itself. Understanding the difference keeps you from endlessly rebooting hardware when the issue lives upstream. Speedoodle gives you a clear snapshot of loss, ping, jitter, and throughput so you can isolate the problem.</p>
-    <p>If latency also spikes, work through the best practices in <a href="/blog/lowering-latency-hybrid-teams.html">our latency guide for hybrid teams</a> to remove additional friction.</p>
+    <p>Loss can originate inside your home, at the ISP handoff, inside the provider backbone, or at the conferencing service itself. Understanding the difference keeps you from endlessly rebooting hardware when the issue lives upstream. Speedoodle gives you HTTP latency, variation and throughput; separate meeting diagnostics are needed to assess media packet loss.</p>
+    <p>If latency also spikes, work through the best practices in <a href="/blog/lowering-latency-hybrid-teams">our latency guide for hybrid teams</a> to remove additional friction.</p>
     <h2>How to measure packet loss (ping, jitter, and upload included)</h2>
     <p>Speedoodle measures speed, HTTP latency, and jitter, but does not measure packet loss. Use a separate packet loss test or your video platform's network statistics to measure loss. Record the time, connection type, and any background apps, and compare Ethernet with Wi-Fi to help isolate the issue.</p>
-    <p>Augment your results with command-line tools. On Windows use <code>pathping</code>; on macOS or Linux use <code>mtr</code>. Run the tool to Zoom or Teams domains for at least 100 packets. Compare the hop where loss first appears with your Speedoodle timeline. If loss starts immediately, focus on home wiring; if it appears at your ISP gateway, open a support ticket armed with the data.</p>
+    <p>Augment your results with command-line tools. On Windows use <code>pathping</code>; on macOS or Linux use <code>mtr</code>. Run the tool to Zoom or Teams domains for at least 100 packets. Intermediate routers may rate-limit diagnostic replies. Check whether loss persists through the destination, repeat the test, and compare with actual meeting statistics before attributing loss to any particular hop.</p>
     <p>Keep a shared log that pairs each Speedoodle capture with symptoms and separate packet-loss measurements from the meeting application's diagnostics. Knowing that “loss spiked to 4% at 2:30 p.m. when accounting uploaded payroll files” makes root cause analysis straightforward.</p>
     <h2>How to fix or improve packet loss</h2>
-    <p>Work down the following checklist, testing with Speedoodle after each change to confirm improvement.</p>
+    <p>Work down the following checklist, retesting the meeting application's packet loss and using Speedoodle for supporting measurements.</p>
     <ul class="checklist">
       <li>Move critical devices to Ethernet to eliminate Wi-Fi interference.</li>
       <li>Power-cycle routers, switches, and ONTs to clear stale buffer states.</li>
@@ -117,8 +117,8 @@
     <section class="related-reading">
       <h2>Related reading</h2>
       <ul>
-        <li><a href="/blog/how-much-bandwidth-zoom.html">Zoom Bandwidth Requirements Guide</a></li>
-        <li><a href="/blog/how-to-fix-choppy-video-calls.html">How to Fix Choppy Video Calls</a></li>
+        <li><a href="/blog/how-much-bandwidth-zoom">Zoom Bandwidth Requirements Guide</a></li>
+        <li><a href="/blog/how-to-fix-choppy-video-calls">How to Fix Choppy Video Calls</a></li>
       </ul>
     </section>
     <p class="cta">Before troubleshooting, <a href="https://www.speedoodle.com/">check ping, jitter &amp; upload</a> so you know what changed.</p>
