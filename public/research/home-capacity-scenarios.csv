@@ -1,0 +1,5 @@
+scenario,calls_1080p,streams_4k,gamers,browsing_devices,extra_upload_mbps,headroom_percent,estimated_download_mbps,estimated_upload_mbps
+One remote worker,1,0,0,0,0,25,3.750,4.750
+Two remote workers + one 4K stream,2,1,0,0,0,25,26.250,10.125
+Family: two calls; two 4K streams; one gamer; two browsing devices,2,2,1,2,0,25,56.250,15.750
+Two calls + 20 Mbps cloud upload,2,0,0,0,20,25,7.500,34.500

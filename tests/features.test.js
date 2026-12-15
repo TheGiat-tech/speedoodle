@@ -24,7 +24,7 @@ test('calculator accounts for concurrent calls, quality, and headroom', () => {
   el.calls.value = '3';
   el.quality.value = 'fullhd';
   el.bandwidthForm.submit({ preventDefault() {} });
-  assert.match(el.estimate.textContent, /11\.3 Mbps download and 9\.4 Mbps upload/);
+  assert.match(el.estimate.textContent, /11\.3 Mbps download and 14\.3 Mbps upload/);
   assert.equal(el.result.hidden, false);
 });
 
