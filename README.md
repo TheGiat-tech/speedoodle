@@ -29,3 +29,12 @@ npx next start
   - רשומת A ל-`76.76.21.21`
   - רשומת CNAME (www) ל-`cname.vercel-dns.com`
 
+
+## Private browser diagnostics
+
+- /webcam-test and /microphone-test: local media, permission on click, no external requests after loading, no persistent results. Hidden tabs release devices. Optional microphone recording is a temporary local Blob.
+- /internet-stability-test: 1/3/5-minute same-origin HTTPS probes, request failures separate from packet loss, local CSV.
+- /bufferbloat-test: idle versus bounded synthetic load (up to 24 MiB each direction). Not guaranteed to saturate a fast connection. Uses existing upload handler and new GET /api/diagnostic-probe (16 bytes or 1 MiB random response). Hosting receives ordinary network metadata; no app-level results stored. Monitor serverless usage before release.
+- /packet-loss-test: manually exchanged WebRTC descriptions between consenting peers, no STUN/TURN/signaling backend. Usually local/directly reachable peers only; reports round-trip application-message non-delivery, not raw IP packet loss. SDP may reveal network identifiers to the peer. No fake one-click result.
+- New diagnostic pages intentionally exclude AdSense and analytics. Existing home page ad/analytics behavior is unchanged. Calculator remains local.
+- Validate real media permissions, iOS Safari, Android Chrome, CSV, direct peer connections and HTTP load in a preview. No analytics or ad scripts should be injected into private tool pages.
