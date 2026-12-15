@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Vercel Error Codes Reference – Speedoodle</title>
   <meta name="description" content="Decode Vercel error codes, learn how they affect latency-sensitive apps, and verify deployments with Speedoodle's performance test." />
-  <link rel="canonical" href="https://www.speedoodle.com/blog/vercel-error-codes.html" />
+  <link rel="canonical" href="https://www.speedoodle.com/blog/vercel-error-codes" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <meta property="og:title" content="Vercel Error Codes Reference – Speedoodle" />
   <meta property="og:description" content="Understand key Vercel errors, how to measure impact with Speedoodle, and how to prevent downtime for real-time apps." />
   <meta property="og:type" content="article" />
-  <meta property="og:url" content="https://www.speedoodle.com/blog/vercel-error-codes.html" />
+  <meta property="og:url" content="https://www.speedoodle.com/blog/vercel-error-codes" />
   <meta property="og:image" content="https://www.speedoodle.com/images/vercel-error-catalog.svg" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Vercel Error Codes Reference – Speedoodle" />
@@ -23,7 +23,7 @@
     "@type": "Article",
     "mainEntityOfPage": {
       "@type": "WebPage",
-      "@id": "https://www.speedoodle.com/blog/vercel-error-codes.html"
+      "@id": "https://www.speedoodle.com/blog/vercel-error-codes"
     },
     "headline": "Vercel Error Codes Reference",
     "description": "Decode Vercel error codes, learn how they affect latency-sensitive apps, and verify deployments with Speedoodle's performance test.",
@@ -51,13 +51,16 @@
     "@type": "BreadcrumbList",
     "itemListElement": [
       {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://www.speedoodle.com/"},
-      {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://www.speedoodle.com/blog/"},
-      {"@type": "ListItem", "position": 3, "name": "Vercel error codes", "item": "https://www.speedoodle.com/blog/vercel-error-codes.html"}
+      {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://www.speedoodle.com/blog"},
+      {"@type": "ListItem", "position": 3, "name": "Vercel error codes", "item": "https://www.speedoodle.com/blog/vercel-error-codes"}
     ]
   }
   </script>
+<link rel="stylesheet" href="/navigation.css">
 </head>
 <body>
+<nav class="sd-nav" aria-label="Main navigation"><a class="sd-brand" href="/">Speedoodle</a><div class="sd-quick"><a href="/">Speed Test</a><a href="/bandwidth-calculator">Calculator</a><a href="/research">Research</a><a href="/blog">Guides</a></div><details><summary>Menu</summary><div class="sd-menu"><span class="sd-group">Tests</span><a href="/">Speed Test</a><a href="/webcam-test">Webcam Test</a><a href="/microphone-test">Microphone Test</a><a href="/internet-stability-test">Internet Stability Test</a><a href="/bufferbloat-test">Bufferbloat Test</a><a href="/packet-loss-test">Peer Message Loss Test</a><span class="sd-group">Resources</span><a href="/bandwidth-calculator">Home Internet Calculator</a><a href="/research">Research Center</a><a href="/blog">Guides</a><a href="/faq">FAQ</a><a href="/contact">Contact</a></div></details></nav>
+
   <header class="article-header">
     <a href="/" class="back-link">← Back to Speedoodle</a>
     <p class="label">Developer Operations</p>
@@ -81,7 +84,7 @@
     <h2>What are Vercel error codes and why they matter</h2>
     <p>Vercel categorizes issues into HTTP status families and internal identifiers. Build errors (such as <code>BUILD_FAILED</code>) stop deploys before they hit production. Runtime errors (<code>FUNCTION_TIMEOUT</code> or <code>FUNCTION_INVOCATION_FAILED</code>) affect serverless functions. Routing errors (<code>NOT_FOUND</code>, <code>FAILED_DEPLOYMENT</code>) block users entirely. Treat each bucket differently: build errors need repository fixes, runtime errors need code or configuration tweaks, and routing errors often point to misconfigured rewrites or DNS.</p>
     <p>Because many Speedoodle customers host monitoring dashboards on Vercel, understanding these codes keeps quality-of-service metrics trustworthy. Real-time telemetry dashboards rely on consistent function execution; if an error lingers, latency reporting or webhook ingestion can stall.</p>
-    <p>Need a refresher on optimizing performance once the deploy succeeds? Review the guidance in <a href="/blog/lowering-latency-hybrid-teams.html">our latency article for hybrid teams</a> to ensure the network path stays healthy.</p>
+    <p>Need a refresher on optimizing performance once the deploy succeeds? Review the guidance in <a href="/blog/lowering-latency-hybrid-teams">our latency article for hybrid teams</a> to ensure the network path stays healthy.</p>
     <h2>How to measure impact (ping, jitter, and upload included)</h2>
     <p>Before declaring victory, validate the user experience. Run Speedoodle from the same region as your customers—especially if the incident involved edge functions or geolocation routing. Log ping, jitter, download, and upload so you can spot differences between pre-incident and post-fix conditions.</p>
     <p>Combine network metrics with Vercel’s request logs. For example, <code>FUNCTION_TIMEOUT</code> might be network-related if Speedoodle shows high latency at the same moment. If network metrics look clean, focus on function cold starts, unhandled promises, or third-party API delays.</p>
@@ -115,8 +118,8 @@
     <section class="related-reading">
       <h2>Related reading</h2>
       <ul>
-        <li><a href="/blog/how-to-fix-choppy-video-calls.html">How to Fix Choppy Video Calls</a></li>
-        <li><a href="/blog/how-much-bandwidth-zoom.html">Zoom Bandwidth Requirements Guide</a></li>
+        <li><a href="/blog/how-to-fix-choppy-video-calls">How to Fix Choppy Video Calls</a></li>
+        <li><a href="/blog/how-much-bandwidth-zoom">Zoom Bandwidth Requirements Guide</a></li>
       </ul>
     </section>
     <p class="cta">Before you close the incident, <a href="https://www.speedoodle.com/">check ping, jitter &amp; upload</a> to ensure the fix holds.</p>
