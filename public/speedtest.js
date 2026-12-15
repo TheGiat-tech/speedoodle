@@ -191,6 +191,61 @@
     if(batches<1||measuredMs<=0)throw new Error('Not enough completed transfer samples');
     return {mbps:measured*8/measuredMs/1000,bytes:measured,durationMs:measuredMs,batches,trafficBytes:reserved,retries,capped:reserved>=limit-4*MiB};
   }
+  // Sustained upload: keep independent workers busy instead of waiting at
+  // a barrier for the slowest request in every wave. Count only exact receipts.
+  async function sustainedUpload(signal,onProgress){
+    const cfg=settings.upload,limit=LIMITS.upload,payload=randomPayload(cfg.max),step=64*1024;
+    let reserved=0,measured=0,completed=0,retries=0,maxSize=cfg.max,failed=null;
+    const send=async size=>{
+      assertActive(signal);
+      reserved+=size;
+      const started=performance.now();
+      await request(CF_UP,{method:'POST',headers:{'Content-Type':'application/octet-stream'},body:payload.subarray(0,size)},signal,12000,null);
+      return Math.max(1,performance.now()-started);
+    };
+    // Warm the existing route using one small request. No calibration bytes in result.
+    let calibration=256*1024,calibrationMs;
+    try{calibrationMs=await send(calibration);}
+    catch(e){
+      if(signal.aborted||!(e.status===413||e.message==='Request timed out'))throw e;
+      retries++;calibration=step;maxSize=128*1024;calibrationMs=await send(calibration);
+    }
+    // Aim for a substantial payload per request to reduce HTTP acknowledgement overhead.
+    const fit=n=>Math.max(step,Math.min(maxSize,Math.round(n/step)*step));
+    const initial=fit(calibration*Math.max(1,Math.min(8,1600/calibrationMs)));
+    const started=performance.now(),deadline=started+12000;
+    let lastReceipt=started;
+    const worker=async()=>{
+      let size=initial;
+      while(!failed&&!signal.aborted&&performance.now()<deadline&&reserved<limit){
+        size=Math.min(size,maxSize,Math.floor((limit-reserved)/step)*step);
+        if(size<step)break;
+        try{
+          const elapsed=await send(size);
+          assertActive(signal);
+          measured+=size;completed++;lastReceipt=performance.now();
+          if(onProgress)onProgress(measured*8/Math.max(1,lastReceipt-started)/1000);
+          size=fit(size*Math.max(.5,Math.min(2,1800/elapsed)));
+        }catch(e){
+          if(signal.aborted){failed=e;break;}
+          if((e.status===413||e.message==='Request timed out')&&size>step){
+            // Concurrent requests already in flight may fail at the old size.
+            // Reduce the shared ceiling, never reschedule bytes beyond the cap.
+            const reduced=Math.max(step,Math.floor(size/2/step)*step);
+            if(reduced<maxSize){maxSize=reduced;retries++;}
+            size=Math.min(size,maxSize);continue;
+          }
+          failed=e;break;
+        }
+      }
+    };
+    await Promise.all(Array.from({length:cfg.parallel},worker));
+    assertActive(signal);
+    if(failed)throw failed;
+    const durationMs=lastReceipt-started;
+    if(completed<2||durationMs<=0)throw new Error('Not enough confirmed upload samples');
+    return {mbps:measured*8/durationMs/1000,bytes:measured,durationMs,batches:completed,trafficBytes:reserved,retries,capped:reserved>=limit-step};
+  }
   window.__speedoodle.measurement={latencyStats,nextSize,limits:LIMITS};
 
   function showRecommendation(result){
@@ -297,7 +352,7 @@
       const d={downMbps:down.mbps};
       animateCounter($('dlVal'), d.downMbps, 900);
       stage='Upload';meterPhase('upload');if(busyEl)busyEl.textContent='Measuring upload…';
-      const up=await transfer('upload',signal,v=>meterReading(v,'Confirmed upload average'));
+      const up=await sustainedUpload(signal,v=>meterReading(v,'Confirmed upload average'));
       const u={upMbps:up.mbps};
       animateCounter($('ulVal'), u.upMbps, 900);
       const all={downMbps:d.downMbps,upMbps:u.upMbps,pingMs:p.pingMs,jitterMs:p.jitterMs};
@@ -306,7 +361,7 @@
       meterPhase('complete');meterReading(score,d.downMbps.toFixed(2)+' Mbps download · '+u.upMbps.toFixed(2)+' Mbps upload');
       if(badge) badge.textContent=qualityLabel(all);
       if(ver) ver.textContent=verdictText(all)+(p.pingFailures?' • '+p.pingFailures+' of 20 HTTP latency probes failed.':'');
-      const method=$('measurementDetails');if(method)method.textContent='Cloudflare: download and idle HTTP latency. Speedoodle hosting: upload. '+p.pingSamples+'/20 latency samples; download '+down.batches+' measured batches, upload '+up.batches+' measured batches. Bounded test; results are path-specific.'+(up.retries?' Upload retried once with a smaller payload.':'')+(down.capped||up.capped?' Data budget reached; faster links may be underestimated.':'');
+      const method=$('measurementDetails');if(method)method.textContent='Cloudflare: download and idle HTTP latency. Speedoodle hosting: upload. '+p.pingSamples+'/20 latency samples; download '+down.batches+' measured batches, upload '+up.batches+' confirmed requests using continuous parallel transfer. Bounded test; results are path-specific.'+(up.retries?' Upload retried with smaller payloads.':'')+(down.capped||up.capped?' Data budget reached; faster links may be underestimated.':'');
       showRecommendation(all);
       addResult('Download (Mbps)',d.downMbps.toFixed(2));
       addResult('Upload (Mbps)',u.upMbps.toFixed(2));
@@ -318,6 +373,8 @@
       addResult('Download measured milliseconds',down.durationMs.toFixed(1));
       addResult('Upload measured bytes',up.bytes);
       addResult('Upload reduced-size retries',up.retries);
+      addResult('Upload confirmed requests',up.batches);
+      addResult('Upload method','Continuous parallel HTTPS, exact receipts / elapsed wall time');
       addResult('Upload measured milliseconds',up.durationMs.toFixed(1));
       addResult('Download/latency endpoint','speed.cloudflare.com');
       addResult('Upload endpoint','Speedoodle /api/upload');
