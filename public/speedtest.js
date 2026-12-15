@@ -101,8 +101,12 @@
     signal.addEventListener('abort',abort,{once:true});
     const timer=setTimeout(abort,timeoutMs);
     try{
-      const response=await fetch(url,{...opts,cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',signal:ctl.signal});
-      if(!response.ok)throw new Error('HTTP '+response.status);
+      // Vercel's protected preview needs its existing same-origin auth cookie.
+      // Public custom domains and every external request remain credential-free.
+      const previewUpload=url===CF_UP&&/(^|\.)vercel\.app$/i.test(window.location?.hostname||'');
+      const response=await fetch(url,{...opts,cache:'no-store',credentials:previewUpload?'same-origin':'omit',referrerPolicy:'no-referrer',redirect:'error',signal:ctl.signal});
+      if(!response.ok){const error=new Error('HTTP '+response.status);error.status=response.status;throw error;}
+      if(url===CF_UP&&response.headers.get('X-Speedoodle-Received-Bytes')!==String(opts.body.byteLength))throw new Error('Upload acknowledgement missing or incorrect');
       let bytes=0;
       if(response.body&&response.body.getReader){
         const reader=response.body.getReader();
@@ -112,7 +116,8 @@
       if(expectedBytes!==null&&bytes!==expectedBytes)throw new Error('Incomplete download');
       assertActive(signal);assertActive(ctl.signal);
       return bytes;
-    }finally{clearTimeout(timer);signal.removeEventListener('abort',abort);}
+    }catch(error){if(ctl.signal.aborted&&!signal.aborted)throw new Error('Request timed out');throw error;}
+    finally{clearTimeout(timer);signal.removeEventListener('abort',abort);}
   }
   function randomPayload(size){
     const payload=new Uint8Array(size);
@@ -149,7 +154,7 @@
   }
   async function transfer(direction,signal,onProgress){
     const cfg=settings[direction],limit=LIMITS[direction];
-    let reserved=0,measured=0,measuredMs=0,size=cfg.initial,batches=0,warm=true,payload=null;
+    let reserved=0,measured=0,measuredMs=0,size=cfg.initial,batches=0,warm=true,payload=null,retries=0,maxSize=cfg.max;
     if(direction==='upload')payload=randomPayload(cfg.max);
     const phaseStart=performance.now();
     // Reserve payload before each request. Cap includes the calibration batch.
@@ -164,17 +169,25 @@
         :request(CF_UP,{method:'POST',headers:{'Content-Type':'application/octet-stream'},body:payload.subarray(0,size)},signal,12000,null)));
       assertActive(signal);
       const elapsed=performance.now()-t;
-      const failure=wave.find(x=>x.status==='rejected');if(failure)throw failure.reason;
+      const failure=wave.find(x=>x.status==='rejected');
+      if(failure){
+        // Recover once from an oversized upload or a timeout with a smaller request.
+        // The failed batch is not counted as successful throughput; its traffic remains budgeted.
+        if(direction==='upload'&&retries===0&&size>64*1024&&wave.filter(x=>x.status==='rejected').every(x=>x.reason.status===413||x.reason.message==='Request timed out')){
+          retries++;maxSize=Math.max(64*1024,Math.floor(size/2/(64*1024))*64*1024);size=maxSize;continue;
+        }
+        throw failure.reason;
+      }
       if(!(elapsed>0))throw new Error('Invalid measurement duration');
       const completed=size*count;
       if(warm){warm=false;}else{measured+=completed;measuredMs+=elapsed;batches++;if(onProgress)onProgress(measured*8/measuredMs/1000);}
-      size=nextSize(size,elapsed,cfg.max);
+      size=nextSize(size,elapsed,maxSize);
       if(batches>=2&&measuredMs>=6500)break;
       // Last batch can use the remaining budget without exceeding the hard cap.
       size=Math.min(size,Math.floor((limit-reserved)/Math.max(1,cfg.parallel)/(64*1024))*64*1024||size);
     }
     if(batches<1||measuredMs<=0)throw new Error('Not enough completed transfer samples');
-    return {mbps:measured*8/measuredMs/1000,bytes:measured,durationMs:measuredMs,batches,trafficBytes:reserved,capped:reserved>=limit-4*MiB};
+    return {mbps:measured*8/measuredMs/1000,bytes:measured,durationMs:measuredMs,batches,trafficBytes:reserved,retries,capped:reserved>=limit-4*MiB};
   }
   window.__speedoodle.measurement={latencyStats,nextSize,limits:LIMITS};
 
@@ -218,16 +231,17 @@
     const badge=$('scoreBadge'); if(badge) badge.textContent='—';
     const recommendation=$('resultRecommendation'); if(recommendation) recommendation.hidden=true;
     setScoreTarget(0);
+    let stage='Latency';
     try{
       if(busyEl)busyEl.textContent='Measuring idle HTTP latency…';
       const p=await testPing(signal);
       animateCounter($('pingVal'), p.pingMs, 500);
       animateCounter($('jitterVal'), p.jitterMs, 500);
-      if(busyEl)busyEl.textContent='Measuring download…';
+      stage='Download';if(busyEl)busyEl.textContent='Measuring download…';
       const down=await transfer('download',signal,v=>line.push(v));
       const d={downMbps:down.mbps};
       animateCounter($('dlVal'), d.downMbps, 900);
-      if(busyEl)busyEl.textContent='Measuring upload…';
+      stage='Upload';if(busyEl)busyEl.textContent='Measuring upload…';
       const up=await transfer('upload',signal);
       const u={upMbps:up.mbps};
       animateCounter($('ulVal'), u.upMbps, 900);
@@ -235,7 +249,7 @@
       setScoreTarget(scoreConnection(all));
       if(badge) badge.textContent=qualityLabel(all);
       if(ver) ver.textContent=verdictText(all)+(p.pingFailures?' • '+p.pingFailures+' of 20 HTTP latency probes failed.':'');
-      const method=$('measurementDetails');if(method)method.textContent='Cloudflare: download and idle HTTP latency. Speedoodle hosting: upload. '+p.pingSamples+'/20 latency samples; download '+down.batches+' measured batches, upload '+up.batches+' measured batches. Bounded test; results are path-specific.'+(down.capped||up.capped?' Data budget reached; faster links may be underestimated.':'');
+      const method=$('measurementDetails');if(method)method.textContent='Cloudflare: download and idle HTTP latency. Speedoodle hosting: upload. '+p.pingSamples+'/20 latency samples; download '+down.batches+' measured batches, upload '+up.batches+' measured batches. Bounded test; results are path-specific.'+(up.retries?' Upload retried once with a smaller payload.':'')+(down.capped||up.capped?' Data budget reached; faster links may be underestimated.':'');
       showRecommendation(all);
       addResult('Download (Mbps)',d.downMbps.toFixed(2));
       addResult('Upload (Mbps)',u.upMbps.toFixed(2));
@@ -246,12 +260,13 @@
       addResult('Download measured bytes',down.bytes);
       addResult('Download measured milliseconds',down.durationMs.toFixed(1));
       addResult('Upload measured bytes',up.bytes);
+      addResult('Upload reduced-size retries',up.retries);
       addResult('Upload measured milliseconds',up.durationMs.toFixed(1));
       addResult('Download/latency endpoint','speed.cloudflare.com');
       addResult('Upload endpoint','Speedoodle /api/upload');
       addResult('Quality',qualityLabel(all));
       addResult('Score',scoreConnection(all));
-    }catch(e){ if(ver) ver.textContent='Test failed. Try again.'; if(badge)badge.textContent='Incomplete'; const method=$('measurementDetails');if(method)method.textContent='Incomplete test: '+(signal.aborted?'page hidden or test interrupted':'a measurement request failed or had insufficient samples')+'. No completed score.'; console.error(e); }
+    }catch(e){ if(ver) ver.textContent='Test failed. Try again.'; if(badge)badge.textContent='Incomplete'; const method=$('measurementDetails');if(method)method.textContent=stage+' failed: '+(signal.aborted?'page hidden or test interrupted':(e instanceof Error?e.message:'measurement unavailable'))+'. No completed score.'; console.error(e); }
     finally{activeTest=null;setBusy(false);if(busyEl)busyEl.textContent='Testing…';}
   }
 
