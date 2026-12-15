@@ -33,7 +33,8 @@ if (typeof document !== 'undefined') {
       extraDown: number('extraDown', 0), extraUp: number('extraUp', 0), headroom: number('headroom', 25) };
     let result;
     try { result = estimateBandwidth(values); } catch (_) { get('result').hidden = true; return; }
-    get('estimate').textContent = `At least ${result.download.toFixed(1)} Mbps download and ${result.upload.toFixed(1)} Mbps upload, including ${values.headroom}% headroom.`;
+    const display = value => (Math.round((value + Number.EPSILON * Math.max(1, value)) * 10) / 10).toFixed(1);
+    get('estimate').textContent = `At least ${display(result.download)} Mbps download and ${display(result.upload)} Mbps upload, including ${values.headroom}% headroom.`;
     const detail = get('estimateDetail');
     if (detail) detail.textContent = 'Compare both numbers with measured speeds and the typical upload/download speeds on your broadband label. A faster plan cannot guarantee low latency or prevent Wi-Fi interference.';
     get('result').hidden = false;
