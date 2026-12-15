@@ -230,7 +230,7 @@
     complete:[0,12.5,25,37.5,50,62.5,75,87.5,100]
   };
   const meterStages=['latency','download','upload','complete'];
-  let livePhase='latency';
+  let livePhase='latency',restoreGoFocus=false;
   function meterPosition(value,ticks){
     if(!Number.isFinite(value)||value<0)return null;
     if(value>=ticks[ticks.length-1])return 100;
@@ -266,7 +266,7 @@
     }
     if(liveGo)liveGo.hidden=!terminal;
     if(liveCancel){const restore=terminal&&document.activeElement===liveCancel;liveCancel.hidden=terminal;liveCancel.disabled=terminal;
-      if(restore)btn?.focus?.({preventScroll:true});
+      if(restore)restoreGoFocus=true;
       else if(phase==='latency'&&document.activeElement===btn)liveCancel.focus?.({preventScroll:true});}
     if(busyEl)busyEl.hidden=true;
     meterReading(null,terminal?'':'Waiting for measured samples…');
@@ -324,7 +324,7 @@
       addResult('Quality',qualityLabel(all));
       addResult('Score',scoreConnection(all));
     }catch(e){ meterPhase(signal.aborted?'cancelled':'failed',stage);meterReading(null,stage+' stopped · No completed quality score'); if(ver) ver.textContent='Test failed. Try again.'; if(badge)badge.textContent='Incomplete'; const method=$('measurementDetails');if(method)method.textContent=stage+' failed: '+(signal.aborted?'page hidden or test interrupted':(e instanceof Error?e.message:'measurement unavailable'))+'. No completed score.'; console.error(e); }
-    finally{activeTest=null;setBusy(false);if(busyEl)busyEl.textContent='Testing…';}
+    finally{activeTest=null;setBusy(false);if(restoreGoFocus){restoreGoFocus=false;btn?.focus?.({preventScroll:true});}if(busyEl)busyEl.textContent='Testing…';}
   }
 
   if(btn){ btn.addEventListener('click',runFullTest); }
