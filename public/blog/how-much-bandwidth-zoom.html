@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Zoom Bandwidth Requirements Guide – Speedoodle</title>
+  <title>Zoom Bandwidth Requirements: 720p, 1080p & Speed Test – Speedoodle</title>
   <meta name="description" content="Figure out the download, upload, ping, and jitter you need for HD Zoom calls, then test your line with Speedoodle to confirm the results." />
   <link rel="canonical" href="https://www.speedoodle.com/blog/how-much-bandwidth-zoom.html" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -70,8 +70,8 @@
     <section class="tldr">
       <h2 class="tldr-title">TL;DR</h2>
       <ul>
-        <li>Target at least 5 Mbps down and up plus 25% headroom for HD group meetings.</li>
-        <li>Keep ping under 120 ms and jitter under 15 ms to avoid talk-over delays.</li>
+        <li>Zoom group 720p calls require 2.6 Mbps upload and 1.8 Mbps download; plan extra capacity for shared connections.</li>
+        <li>As illustrative HTTP test targets, aim for latency below 120 ms and variation below 15 ms; actual Zoom media statistics may differ.</li>
         <li>Document Speedoodle results so your ISP or IT team can prioritize real issues.</li>
       </ul>
     </section>
@@ -80,7 +80,7 @@
     </figure>
     <h2>What is Zoom bandwidth and why it matters</h2>
     <p>Zoom defines bandwidth as the combination of download and upload throughput, yet the quality of a meeting is equally tied to responsiveness. Download governs how sharp other participants appear, upload controls how smooth your camera feed looks, and the combination of ping and jitter dictates how natural the conversation feels. When latency spikes, remote teams talk over one another; when jitter climbs, frames drop or audio becomes robotic.</p>
-    <p>Zoom’s published minimums start at 1.5 Mbps for 720p and 3 Mbps for 1080p meetings, but real households rarely operate in a vacuum. Shared Wi-Fi, smart devices, and background syncing all chip away at available throughput. Speedoodle trend data shows that teams who budget at least 25% extra capacity avoid 80% of the common freeze-and-reconnect moments during long meetings.</p>
+    <p>Zoom lists different bandwidth requirements for one-to-one and group calls. See <a href="https://support.zoom.com/hc/en/article?id=zm_kb&amp;sysparm_article=KB0066166">official Zoom HD video guidance</a>. Shared Wi-Fi and background transfers reduce available capacity. An extra 25% is an illustrative planning buffer, not a proven reduction in call failures. Speedoodle measures HTTP traffic to its test endpoints, not Zoom media traffic.</p>
     <p>Working from a home office or coworking space? Cross-reference these benchmarks with the <a href="/blog/lowering-latency-hybrid-teams.html">latency strategies for hybrid teams</a> to avoid hidden slow points between regional offices and remote teammates.</p>
     <h2>How to measure Zoom bandwidth (ping, jitter, and upload included)</h2>
     <p>Open Speedoodle in a browser tab and let the full test run. The dashboard shows download, upload, ping, and jitter in one view, making it easy to compare against the Zoom thresholds below. For accuracy, pause cloud backups, streaming apps, and large downloads before testing.</p>
@@ -90,14 +90,14 @@
         <tr><th>Scenario</th><th>Zoom minimum</th><th>Speedoodle target</th><th>Notes</th></tr>
       </thead>
       <tbody>
-        <tr><td>1:1 HD (720p)</td><td>1.5 Mbps up/down</td><td>≥ 2 Mbps up/down</td><td>Add 20% if sharing Wi-Fi</td></tr>
-        <tr><td>Group HD (720p)</td><td>2.5 Mbps up/down</td><td>≥ 3.5 Mbps up/down</td><td>Budget for screen sharing</td></tr>
-        <tr><td>1080p Meetings</td><td>3 Mbps up / 3.8 Mbps down</td><td>≥ 5 Mbps symmetrical</td><td>Pair with ping ≤ 120 ms</td></tr>
-        <tr><td>Webinars</td><td>3.5 Mbps down</td><td>≥ 4.5 Mbps down</td><td>Upload spikes during Q&amp;A</td></tr>
+        <tr><td>1:1 HD (720p)</td><td>1.2 Mbps up/down</td><td>≥ 2 Mbps up/down</td><td>Add 20% if sharing Wi-Fi</td></tr>
+        <tr><td>Group HD (720p)</td><td>2.6 Mbps up / 1.8 Mbps down</td><td>≥ 3.5 Mbps up/down</td><td>Budget for screen sharing</td></tr>
+        <tr><td>1080p Meetings</td><td>3.8 Mbps up / 3 Mbps down</td><td>≥ 5 Mbps symmetrical</td><td>Pair with ping ≤ 120 ms</td></tr>
+        <tr><td>Webinars</td><td>Depends on role and resolution</td><td>Check the event configuration</td><td>See <a href="https://support.zoom.com/hc/en/article?id=zm_kb&amp;sysparm_article=KB0057547">Zoom webinar HD guidance</a></td></tr>
       </tbody>
     </table>
     <h2>How to fix or improve Zoom bandwidth</h2>
-    <p>Start with quick wins before negotiating a new plan. The checklist below resolves most “your internet is unstable” pop-ups in under 15 minutes.</p>
+    <p>Start with quick wins before negotiating a new plan. The checklist below provides practical first steps; results depend on the cause.</p>
     <ul class="checklist">
       <li>Move from Wi-Fi to Ethernet for the device hosting the meeting.</li>
       <li>Reboot the router or gateway to clear memory leaks and stale QoS rules.</li>
@@ -115,7 +115,7 @@
       </article>
       <article>
         <h3>How much upload speed do I need for 1080p video?</h3>
-        <p>Budget at least 5 Mbps upload plus a 20% buffer. That ensures your feed stays sharp even when someone shares a screen or joins from a second device.</p>
+        <p>Zoom lists 3.8 Mbps upload for 1080p where available. A 5 Mbps upload planning target gives some headroom, but cannot guarantee video quality.</p>
       </article>
       <article>
         <h3>Is ping or bandwidth more important for Zoom?</h3>
