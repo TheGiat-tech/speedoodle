@@ -35,7 +35,7 @@ test('calculator does not produce a result for invalid input', () => {
   assert.equal(el.result.hidden, true);
 });
 
-function speedTest(uploadStatus, { pingDelay = 0, downloadStatus = 200, coldDelay = 0, failedProbes = [], truncated = false, preview = false, badAck = false, maxUpload = Infinity, cancelOnUpload = false } = {}) {
+function speedTest(uploadStatus, { pingDelay = 0, downloadStatus = 200, coldDelay = 0, failedProbes = [], truncated = false, preview = false, badAck = false, maxUpload = Infinity, cancelOnUpload = false, staggerUploads = false } = {}) {
   let time = 0;
   const elements = {};
   const readings = [];
@@ -56,11 +56,12 @@ function speedTest(uploadStatus, { pingDelay = 0, downloadStatus = 200, coldDela
   let displayed='';
   Object.defineProperty(elements.liveValue,'textContent',{get(){return displayed;},set(value){displayed=value;readings.push({phase:elements.liveMeter.dataset.phase,value});}});
   const clock = { now: () => (time += 20) };
-  const requests = []; let probes = 0;
+  const requests = []; let probes = 0, posts = 0, releaseSlow, slowReleased = false, continuous = false;
+  const slow = new Promise(resolve=>{releaseSlow=resolve;});
   const fetch = async (url, opts = {}) => {
     const size = opts.method === 'POST' ? opts.body.byteLength : Number(url.split('bytes=')[1]);
     requests.push({ method: opts.method || 'GET', size, credentials: opts.credentials });
-    if (opts.method === 'POST') { if(cancelOnUpload)elements.liveCancel.click(); const status=preview&&opts.credentials!=='same-origin'?401:size>maxUpload?413:uploadStatus; return { ok: status === 200, status, headers: { get: () => badAck ? null : String(size) }, arrayBuffer: async () => new ArrayBuffer(0) }; }
+    if (opts.method === 'POST') { posts++; if(staggerUploads&&posts===2) await slow; if(staggerUploads&&posts===5){continuous=!slowReleased;slowReleased=true;releaseSlow();} if(cancelOnUpload)elements.liveCancel.click(); const status=preview&&opts.credentials!=='same-origin'?401:size>maxUpload?413:uploadStatus; return { ok: status === 200, status, headers: { get: () => badAck ? null : String(size) }, arrayBuffer: async () => new ArrayBuffer(0) }; }
     if (size === 1) { probes++; time += probes <= 3 ? coldDelay : pingDelay; const ok = !failedProbes.includes(probes); return { ok, status: ok ? 200 : 503, arrayBuffer: async () => new ArrayBuffer(1) }; }
     return { ok: downloadStatus === 200, status: downloadStatus, arrayBuffer: async () => ({ byteLength: truncated ? size - 1 : size }) };
   };
@@ -74,6 +75,7 @@ function speedTest(uploadStatus, { pingDelay = 0, downloadStatus = 200, coldDela
   };
   vm.runInNewContext(fs.readFileSync('public/speedtest.js', 'utf8'), sandbox);
   elements.readings=readings; elements.meter=sandbox.window.__speedoodle.liveMeter;
+  elements.continuous=()=>continuous;
   elements.requests = requests; elements.measurement = sandbox.window.__speedoodle.measurement;
   return elements;
 }
@@ -149,10 +151,10 @@ test('upload rejects a successful-looking response without receipt',async()=>{
  assert.equal(el.resultRecommendation.hidden,true);
  assert.match(el.measurementDetails.textContent,/Upload failed: Upload acknowledgement missing/);
 });
-test('oversize response triggers one bounded smaller upload retry',async()=>{
+test('oversize response triggers bounded smaller upload retries',async()=>{
  const el=speedTest(200,{maxUpload:512*1024});await el.startBtn.click();
  assert.equal(el.resultRecommendation.hidden,false);
- assert.match(el.measurementDetails.textContent,/retried once/);
+ assert.match(el.measurementDetails.textContent,/retried with smaller payloads/);
  assert.ok(el.requests.filter(r=>r.method==='POST').reduce((sum,r)=>sum+r.size,0)<=32*1024*1024);
 });
 
@@ -188,4 +190,12 @@ test('both homepages contain all live instrument elements exactly once',()=>{
    for(const id of ['liveMeter','sdGoWrap','liveValue','liveUnit','liveArc','liveStatus','liveDetail','liveCancel',...Array.from({length:9},(_,i)=>'liveTick'+i),...Array.from({length:4},(_,i)=>'liveStep'+i)])assert.equal(s.split('id="'+id+'"').length-1,1);
    assert.match(s,/href="\/live-meter\.css"/);
  }
+});
+
+test('upload replaces completed requests while a slower peer request remains pending',async()=>{
+ const el=speedTest(200,{staggerUploads:true});
+ await el.startBtn.click();
+ assert.equal(el.continuous(),true);
+ assert.equal(el.liveMeter.dataset.phase,'complete');
+ assert.ok(el.requests.filter(r=>r.method==='POST').reduce((sum,r)=>sum+r.size,0)<=32*1024*1024);
 });
