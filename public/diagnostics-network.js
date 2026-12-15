@@ -1,7 +1,7 @@
 'use strict';
 (function(){
  const $=id=>document.getElementById(id), stability=document.body.dataset.tool==='stability', D=SpeedoodleDiagnostics;
- let run=null, samples=[], phases=[], lastDownload=null;
+ let run=null, samples=[], phases=[], lastDownload=null, phase='stability';
  const delay=(ms,signal)=>new Promise(resolve=>{if(signal.aborted)return resolve();const done=()=>{clearTimeout(t);signal.removeEventListener('abort',done);resolve()};const t=setTimeout(done,ms);signal.addEventListener('abort',done,{once:true});});
  async function request(path,opts,signal,timeout=4000){
   if(signal.aborted)throw Error('Stopped');const ctl=new AbortController(),abort=()=>ctl.abort();
@@ -13,7 +13,7 @@
  async function probe(signal,started){
   const t=performance.now();let ms=null;
   try{const bytes=await request('/api/diagnostic-probe',{},signal,3500);if(bytes.byteLength===16)ms=performance.now()-t;}catch{}
-  if(signal.aborted)return null;return {time:(t-started)/1000,ms};
+  if(signal.aborted)return null;return {time:(t-started)/1000,ms,phase};
  }
  const fmt=v=>v===null?'—':v.toFixed(1)+' ms';
  function draw(data){
@@ -48,7 +48,7 @@
  }
  async function loadedPhase(signal,started,kind){
   // End the sampling phase when traffic stops, not after a fixed idle tail.
-  const phaseCtl=new AbortController(),abort=()=>phaseCtl.abort();signal.addEventListener('abort',abort,{once:true});const begin=samples.length;
+  const phaseCtl=new AbortController(),abort=()=>phaseCtl.abort();signal.addEventListener('abort',abort,{once:true});const begin=samples.length;phase=kind;
   $('status').textContent='Measuring '+kind+' load…';let loadResult;
   try{const end=performance.now()+8000;const sampling=collect(phaseCtl.signal,started,end,samples,300);
    loadResult=await load(phaseCtl.signal,kind,end);phaseCtl.abort();await sampling;
@@ -56,7 +56,7 @@
   return {kind,stats:D.summary(samples.slice(begin)),...loadResult};
  }
  async function start(){
-  if(run)return;const ctl=new AbortController();run=ctl;samples=[];phases=[];$('start').disabled=true;$('stop').disabled=false;$('export').disabled=true;$('phaseResults').textContent='';display();
+  if(run)return;const ctl=new AbortController();run=ctl;samples=[];phases=[];phase=stability?'stability':'idle';if(stability)$('duration').disabled=true;$('start').disabled=true;$('stop').disabled=false;$('export').disabled=true;$('phaseResults').textContent='';display();
   const began=performance.now();
   try{
    if(stability){$('status').textContent='Running HTTP stability test; keep this tab visible.';
@@ -68,10 +68,10 @@
    }
    $('status').textContent=ctl.signal.aborted?'Stopped; partial results only.':'Finished. Results describe this HTTPS endpoint, not the whole internet.';
   }catch(e){$('status').textContent='Test could not finish. Partial results only.';}
-  finally{run=null;$('start').disabled=false;$('stop').disabled=true;$('export').disabled=!samples.length;display();}
+  finally{run=null;if(stability)$('duration').disabled=false;$('start').disabled=false;$('stop').disabled=true;$('export').disabled=!samples.length;display();}
  }
  $('start').addEventListener('click',start);$('stop').addEventListener('click',()=>run?.abort());
- $('export').addEventListener('click',()=>{if(lastDownload)URL.revokeObjectURL(lastDownload);const text='elapsed_seconds,http_round_trip_ms,status\n'+samples.map(s=>s.time.toFixed(3)+','+(s.ms===null?'':s.ms.toFixed(3))+','+(s.ms===null?'failed':'ok')).join('\n');lastDownload=URL.createObjectURL(new Blob([text],{type:'text/csv'}));const a=document.createElement('a');a.href=lastDownload;a.download='speedoodle-http-diagnostics.csv';a.click();});
+ $('export').addEventListener('click',()=>{if(lastDownload)URL.revokeObjectURL(lastDownload);const text='phase,elapsed_seconds,http_round_trip_ms,status\n'+samples.map(s=>s.phase+','+s.time.toFixed(3)+','+(s.ms===null?'':s.ms.toFixed(3))+','+(s.ms===null?'failed':'ok')).join('\n');lastDownload=URL.createObjectURL(new Blob([text],{type:'text/csv'}));const a=document.createElement('a');a.href=lastDownload;a.download='speedoodle-http-diagnostics.csv';a.click();});
  window.addEventListener('pagehide',()=>{run?.abort();if(lastDownload)URL.revokeObjectURL(lastDownload)});
  document.addEventListener('visibilitychange',()=>{if(document.hidden)run?.abort()});
 })();
