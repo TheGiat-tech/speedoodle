@@ -9,7 +9,6 @@
   <link rel="alternate" hreflang="en" href="https://www.speedoodle.com/" />
   <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" />
   <meta name="language" content="en" />
-  <meta name="keywords" content="internet speed test, speed test, check internet speed, download speed, upload speed, ping test, jitter, wifi speed" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="Free Internet Speed Test for Video Calls – Speedoodle" />
@@ -264,7 +263,7 @@
         <div class="step">
           <span class="step-icon">✅</span>
           <h3>3. Get Your Quality Score</h3>
-          <p>Receive instant recommendations on whether your connection is ready for HD video calls.</p>
+          <p>Get an illustrative quality score and practical troubleshooting suggestions, not a guarantee of HD call quality.</p>
         </div>
       </div>
     </section>
@@ -298,33 +297,10 @@
 
     <section class="seo-section" id="how-it-works">
       <h2>How the Speedoodle Video Call Speed Test Works</h2>
-<p>
-        Speedoodle 🚀 was designed as a practical toolkit for anyone who relies on live video. When you press
-        the green <strong>GO</strong> button our test opens multiple secure connections to strategically chosen
-        edge servers. The browser downloads and uploads data blocks over HTTP. This is not a simulation of a Zoom or
-        Google Meet session, but it can help you estimate how your
-        connection behaves under pressure and helps you understand whether home Wi-Fi, an office network, or a
-        temporary coworking space is robust enough for client meetings. Throughout the run we capture precise
-        timestamps that allow the app to calculate throughput, latency and jitter in near real time without sending measurement results to a collection service. Test endpoints receive ordinary connection metadata.
-      </p>
-      <p>
-        The live chart at the top of the page visualizes every burst of traffic. Spikes highlight moments where
-        your modem or router needs to ramp up bandwidth, while dips reveal congestion or Wi-Fi interference. By
-        pairing the graph with our connection verdict you get an immediate translation of raw numbers into clear
-        language. If the verdict calls out issues like <em>High latency</em> or <em>Low bandwidth</em>, you can
-        scroll down to the troubleshooting guide below and follow actionable steps. Many users run the test three
-        times a day&mdash;morning, afternoon, and evening&mdash;to identify patterns that correlate with specific
-        activities at home, such as video streaming or large file backups.
-      </p>
+<p>Speedoodle measures browser-to-endpoint performance before remote meetings. Download and idle HTTP latency use Cloudflare; upload uses Speedoodle hosting. Requests carry synthetic data. The test does not connect to Zoom, Teams or Meet, and different routes may yield different results.</p>
+      <p>The live graph shows accumulated measured download throughput, not every packet or a diagnosis of router faults. Compare a small number of repeat runs under comparable conditions, and use your meeting application's own statistics to investigate media problems. The quality score is a Speedoodle planning heuristic, not a validated prediction of meeting quality.</p>
       <h3>Download, Upload, and Real-World Capacity</h3>
-      <p>
-        Download speed controls how clearly you can see your colleagues, how fast shared screens load, and how
-        smoothly cloud documents update during a meeting. Upload speed is equally critical because every spoken
-        word, webcam frame, and shared slide you produce needs to travel upstream without delay. Speedoodle
-        measures both directions in adaptive parallel batches and reports successful payload bytes divided by measured batch time, after an excluded calibration batch. A bounded test may not saturate fast links. We recommend recording the values in a spreadsheet or using the built-in CSV export to
-        share results with your IT department. Consistent numbers above the recommendations table later on mean
-        you can confidently host webinars, sales demos, and all-hands calls.
-      </p>
+      <p>The download test uses adaptive parallel batches after calibration. Upload uses continuous parallel HTTPS requests and counts only payload bytes acknowledged by the server. Throughput is calculated using measured elapsed time. The data budget and endpoint performance may limit readings. Compare repeated results rather than assuming the number represents your maximum ISP line rate. Adequate capacity is only one factor in meeting quality.</p>
       <h3>Understanding Ping and Jitter</h3>
       <p>
         Ping here is the median of up to 20 idle HTTP round trips to Cloudflare after three warm-up requests, not your conference platform.
@@ -349,7 +325,7 @@
         <li><strong>Switch frequency bands.</strong> If you are on a crowded 2.4 GHz network, move to 5 GHz or use
           a wired Ethernet connection to minimize interference.</li>
         <li><strong>Close bandwidth hogs.</strong> Pause large cloud backups, video streams, or game downloads while
-          you are on a call. Even smart TVs or security cameras can consume precious upstream capacity.</li>
+          you are on a call. Video streaming generally uses download capacity; security camera uploads and cloud backups can consume upstream capacity.</li>
         <li><strong>Update firmware and apps.</strong> Keep routers, video conferencing clients, and webcam drivers up
           to date so they can leverage the latest performance optimizations and security patches.</li>
         <li><strong>Plan for peak hours.</strong> If your household or office shares a single connection, run
@@ -429,11 +405,7 @@
 
     <section class="seo-section" id="why">
       <h2>Why Check Your Internet Speed?</h2>
-      <p>
-        Your internet speed directly influences how smoothly you can stream, game, share files, and join video calls.
-        Running a quick Speedoodle test verifies your provider’s performance, helps diagnose Wi-Fi hiccups, and shows
-        whether your connection is stable enough for Zoom, Teams, or Meet without disruptive freezes.
-      </p>
+      <p>A speed test estimates throughput and HTTP delay to its endpoints. It can help narrow down a connection problem, but cannot certify an ISP plan or predict whether an individual video meeting will freeze.</p>
     </section>
 
     <section class="seo-section" id="recommendations">
@@ -459,13 +431,11 @@
           </tr>
           <tr>
             <td>4K Streaming</td>
-            <td>25 Mbps</td>
-            <td>Stable Wi-Fi or Ethernet</td>
+            <td>15 Mbps (<a href="https://help.netflix.com/en/node/306">Netflix guidance</a>)</td><td>Other services may differ; allow capacity for concurrent use</td>
           </tr>
           <tr>
             <td>Online Gaming</td>
-            <td>10–20 Mbps</td>
-            <td>Low ping &amp; low jitter matter most</td>
+            <td>Varies by game and activity</td><td>Latency and stability matter; downloads and cloud gaming need separate capacity</td>
           </tr>
           <tr>
             <td>Video Calls (Zoom/Teams)</td>
@@ -479,7 +449,7 @@
     <section class="seo-section" id="tips">
       <h2>Tips to Improve Your Speed</h2>
       <ul>
-        <li>Reboot your modem and router once a week to refresh connections.</li>
+        <li>Restart your modem or router when troubleshooting a persistent connection issue.</li>
         <li>Place the router centrally and elevated, away from thick walls and metal appliances.</li>
         <li>Use Ethernet for gaming, streaming, or stationary desktops that require low latency.</li>
         <li>Keep router firmware and device Wi-Fi drivers updated to unlock performance fixes.</li>
