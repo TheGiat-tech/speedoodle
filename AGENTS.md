@@ -16,3 +16,8 @@ These rules apply to every page, article, tool, translation and pull request.
 - For ad-enabled pages, inspect actual ad placement and consent behavior where available without clicking live ads.
 - Run the relevant tests; explicitly report anything not verified. For sitemap changes, verify the deployed canonical sitemap and robots.txt and request Search Console submission or review using authorized access. Never claim successful submission or indexing without evidence.
 - Preserve measurement integrity: never alter results to match competitors or display unmeasured values.
+
+## Ad inventory restrictions (owner-approved)
+- Keep AdSense off the privacy, terms, contact, about and FAQ pages and the five dedicated diagnostic tools. The existing homepage publisher script and ads.txt are retained. No new ad units were authorized by the editorial review.
+- In AdSense Auto ads settings, exclude the GO/Cancel, live meter, menu and export control areas; verify overlay formats do not cover controls. Account-level configuration must be checked by an authorized owner, including the certified CMP and US-state privacy messages where applicable.
+- Do not claim an ad layout, consent flow or account policy status has been verified solely from HTML or a successful build.
