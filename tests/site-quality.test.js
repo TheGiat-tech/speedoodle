@@ -36,3 +36,31 @@ test('contact does not pretend a mailto link is a submitted contact form',()=>{
  assert.match(s,/mailto:hello@speedoodle\.com/);
  assert.match(s,/no on-site contact form/);
 });
+
+test('only the main static speed test includes the existing AdSense script',()=>{
+ for(const route of routes){
+  const html=fs.readFileSync(pagePath(route),'utf8');
+  if(route==='/')assert.match(html,/pagead2\.googlesyndication\.com\/pagead\/js\/adsbygoogle\.js/);
+  else assert.doesNotMatch(html,/pagead2\.googlesyndication\.com|adsbygoogle/,route);
+ }
+});
+test('editorial guides have distinct titles and substantive source links',()=>{
+ const articles=routes.filter(r=>r.startsWith('/blog/'));
+ assert.equal(articles.length,15);
+ const titles=new Set();
+ for(const route of articles){
+  const html=fs.readFileSync(pagePath(route),'utf8');
+  const title=html.match(/<title>(.*?)<\/title>/s)[1];
+  assert.ok(!titles.has(title),route);titles.add(title);
+  const body=html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)[1];
+  assert.match(body,/href="https:\/\//,route);
+  assert.doesNotMatch(body,/many Speedoodle customers|Speedoodle reports persistent loss|verify deployments with Speedoodle/i);
+ }
+});
+test('homepage descriptions accurately distinguish HTTP measurements and browser resource estimates',()=>{
+ const s=fs.readFileSync('public/index.html','utf8');
+ assert.match(s,/planning heuristic/);
+ assert.match(s,/continuous parallel HTTPS requests/);
+ assert.match(s,/Main-thread long-task estimate/);
+ assert.doesNotMatch(s,/CPU Usage:|strategically chosen|you can confidently host|verifies your provider/);
+});
