@@ -115,7 +115,10 @@
       .how-steps{grid-template-columns:1fr}
       header h1{font-size:24px}
     }
-  </style>
+  
+    .sd-home-table{max-width:100%;overflow-x:auto;overscroll-behavior-inline:contain}
+    @media(max-width:640px){.sd-home-table table{min-width:440px}}
+</style>
   <script type="application/ld+json">{
   "@context":"https://schema.org",
   "@type":"WebSite",
@@ -273,22 +276,22 @@
       <p class="blog-intro">Deepen your troubleshooting skills with guides that expand on what you learn from the Speedoodle speed test.</p>
       <div class="blog-grid">
         <article class="blog-card">
-          <h3><a href="/blog/how-much-bandwidth-zoom.html">How Much Bandwidth Do I Need for Zoom?</a></h3>
+          <h3><a href="/blog/how-much-bandwidth-zoom">How Much Bandwidth Do I Need for Zoom?</a></h3>
           <p>Compare your download, upload, ping, and jitter results against Zoom’s recommendations and plan realistic upgrades.</p>
-          <a href="/blog/how-much-bandwidth-zoom.html" aria-label="Read How Much Bandwidth Do I Need for Zoom?">Read the full guide →</a>
+          <a href="/blog/how-much-bandwidth-zoom" aria-label="Read How Much Bandwidth Do I Need for Zoom?">Read the full guide →</a>
         </article>
         <article class="blog-card">
-          <h3><a href="/blog/lowering-latency-hybrid-teams.html">Lowering Latency for Hybrid Teams</a></h3>
+          <h3><a href="/blog/lowering-latency-hybrid-teams">Lowering Latency for Hybrid Teams</a></h3>
           <p>Learn how to analyze trends, fine-tune Wi-Fi and QoS, and keep distributed teams collaborating without lag.</p>
-          <a href="/blog/lowering-latency-hybrid-teams.html" aria-label="Read Lowering Latency for Hybrid Teams">Explore the playbook →</a>
+          <a href="/blog/lowering-latency-hybrid-teams" aria-label="Read Lowering Latency for Hybrid Teams">Explore the playbook →</a>
         </article>
         <article class="blog-card">
-          <h3><a href="/blog/understanding-packet-loss-video-meetings.html">Understanding Packet Loss in Video Meetings</a></h3>
+          <h3><a href="/blog/understanding-packet-loss-video-meetings">Understanding Packet Loss in Video Meetings</a></h3>
           <p>Learn about packet loss symptoms and ways to troubleshoot them before your next client presentation.</p>
-          <a href="/blog/understanding-packet-loss-video-meetings.html" aria-label="Read Understanding Packet Loss in Video Meetings">Get troubleshooting tips →</a>
+          <a href="/blog/understanding-packet-loss-video-meetings" aria-label="Read Understanding Packet Loss in Video Meetings">Get troubleshooting tips →</a>
         </article>
       </div>
-      <a class="blog-footer-link" href="/blog/">Browse all blog articles →</a>
+      <a class="blog-footer-link" href="/blog">Browse all blog articles →</a>
     </section>
 
     
@@ -356,7 +359,7 @@
         After completing the checklist, run the test again and compare the CSV exports. Watching the trend lines
         helps you build a simple before-and-after case study that is persuasive when requesting a better plan from
         your provider or pitching a mesh Wi-Fi upgrade to management. You can also send colleagues to the
-        <a href="/blog/">Speedoodle blog</a> for in-depth tutorials on QoS rules, packet loss, and remote team setups.
+        <a href="/blog">Speedoodle blog</a> for in-depth tutorials on QoS rules, packet loss, and remote team setups.
       </p>
     </section>
 <section class="seo-section" id="recommended-speeds">
@@ -365,7 +368,7 @@
       <p>
         The table below contains illustrative Speedoodle planning targets, not official platform minimums or guarantees. Actual bandwidth depends on resolution, layout, screen sharing and other network traffic. A 20&ndash;30% buffer is a practical starting point. The ping targets refer to HTTP measurements to our test endpoint, not to the conferencing provider.
       </p>
-      <table style="width:100%;border-collapse:collapse;margin:16px 0">
+      <div class="sd-home-table" role="region" aria-label="Recommended connection speeds" tabindex="0"><table style="width:100%;border-collapse:collapse;margin:16px 0">
         <thead>
           <tr><th style="text-align:left;padding:8px;border-bottom:1px solid var(--border)">Scenario</th><th style="text-align:left;padding:8px;border-bottom:1px solid var(--border)">Download</th><th style="text-align:left;padding:8px;border-bottom:1px solid var(--border)">Upload</th><th style="text-align:left;padding:8px;border-bottom:1px solid var(--border)">Illustrative HTTP Latency Target</th></tr>
         </thead>
@@ -376,7 +379,7 @@
           <tr><td style="padding:8px;border-bottom:1px solid var(--border)">Large all-hands (20+ attendees)</td><td style="padding:8px;border-bottom:1px solid var(--border)">20 Mbps</td><td style="padding:8px;border-bottom:1px solid var(--border)">10 Mbps</td><td style="padding:8px;border-bottom:1px solid var(--border)">&lt; 40 ms</td></tr>
           <tr><td style="padding:8px">Live streaming with simultaneous recording</td><td style="padding:8px">25 Mbps</td><td style="padding:8px">12 Mbps</td><td style="padding:8px">&lt; 30 ms</td></tr>
         </tbody>
-      </table>
+      </table></div>
       <p>
         If your results fall short, consider contacting your ISP about a higher tier or switching to fiber service
         where available. Many providers will loan a newer modem or gateway upon request, and that alone can provide
@@ -389,7 +392,7 @@
       <span id="faq"></span>
       <details><summary><strong>What is a good internet speed for video calls?</strong></summary><p>Zoom recommends 1.2 Mbps in both directions for one-to-one 720p video, 2.6 Mbps upload and 1.8 Mbps download for group 720p, and 3.8 Mbps upload and 3 Mbps download for 1080p where available. Allow extra capacity for other devices. Requirements vary by platform. See the official <a href="https://support.zoom.com/hc/en/article?id=zm_kb&amp;sysparm_article=KB0066166">Zoom HD requirements</a>, <a href="https://support.google.com/meet/answer/10620583?hl=en">Google Meet troubleshooting guide</a>, and <a href="https://learn.microsoft.com/en-us/microsoftteams/prepare-network">Microsoft Teams network guidance</a>.</p></details>
       <details><summary><strong>What is jitter?</strong></summary><p>Jitter is variation in delay. Speedoodle estimates variation in HTTP round-trip times; it does not measure RTP media jitter.</p></details>
-      <details><summary><strong>How do I fix choppy video calls?</strong></summary><p>Try Ethernet, pause large transfers, and compare repeat tests. Use the <a href="/blog/how-to-fix-choppy-video-calls.html">video call troubleshooting guide</a> for more steps.</p></details>
+      <details><summary><strong>How do I fix choppy video calls?</strong></summary><p>Try Ethernet, pause large transfers, and compare repeat tests. Use the <a href="/blog/how-to-fix-choppy-video-calls">video call troubleshooting guide</a> for more steps.</p></details>
       <details><summary><strong>Why is my internet slower than expected?</strong></summary><p>Wi-Fi interference, congestion, hardware, and plan limits can all affect results. Compare wired and wireless tests.</p></details>
       <details><summary><strong>Why does upload speed matter?</strong></summary><p>Your outgoing camera, microphone and shared screen use upload capacity. Background transfers can compete for it.</p></details>
       <details>
@@ -415,12 +418,12 @@
       <details>
         <summary><strong>Does this test measure packet loss?</strong></summary>
         <p>No. Packet loss often points to overloaded routers or noisy Wi-Fi. Try switching to Ethernet, reducing the
-          number of active devices, or consulting our <a href="/blog/understanding-packet-loss-video-meetings.html">packet loss
+          number of active devices, or consulting our <a href="/blog/understanding-packet-loss-video-meetings">packet loss
           troubleshooting guide</a> for advanced fixes.</p>
       </details>
       <details>
         <summary><strong>How can teams share these insights?</strong></summary>
-        <p>Use the CSV export and send a link to the <a href="/blog/lowering-latency-hybrid-teams.html">hybrid teams latency
+        <p>Use the CSV export and send a link to the <a href="/blog/lowering-latency-hybrid-teams">hybrid teams latency
           article</a>. Together they give IT managers a clear picture of which offices or remote employees need extra support.</p>
       </details>
     </section>
@@ -436,7 +439,7 @@
 
     <section class="seo-section" id="recommendations">
       <h2>Recommended Speeds by Activity</h2>
-      <table>
+      <div class="sd-home-table" role="region" aria-label="Recommended connection speeds" tabindex="0"><table>
         <thead>
           <tr>
             <th>Activity</th>
@@ -471,7 +474,7 @@
             <td>Uploads influence call quality</td>
           </tr>
         </tbody>
-      </table>
+      </table></div>
     </section>
 
     <section class="seo-section" id="tips">
