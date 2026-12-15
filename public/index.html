@@ -124,7 +124,7 @@
   "name":"Speedoodle",
   "url":"https://www.speedoodle.com/",
   "inLanguage":"en",
-  "description":"Fast and accurate internet speed test for download, upload, ping, and jitter with clear explanations and improvement tips."
+  "description":"Browser-based download, upload and HTTP delay measurements with explanations and troubleshooting tips."
 }</script>
 
   <script type="application/ld+json">{
@@ -134,7 +134,7 @@
   "url":"https://www.speedoodle.com/",
   "applicationCategory":"CommunicationApplication",
   "operatingSystem":"Web",
-  "description":"Real-world speed test for Zoom/Meet/Teams with ping and jitter insights.",
+  "description":"Browser-to-endpoint speed and HTTP delay testing for video call planning. Does not measure meeting media traffic.",
   "offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}
 }</script>
 
@@ -220,18 +220,18 @@
         </ul>
       </div>
       <div class="card">
-        <h3 style="margin:0 0 10px;color:var(--muted);font-size:14px">System Performance</h3>
+        <h3 style="margin:0 0 10px;color:var(--muted);font-size:14px">Browser diagnostics</h3>
         <ul class="tips" style="margin:0;padding-left:18px;color:var(--muted);font-size:14px;line-height:1.6">
-          <li>CPU Usage: <strong id="cpuVal">—</strong> <span id="cpuBadge" class="badge-mini">Idle</span>
+          <li>Main-thread long-task estimate: <strong id="cpuVal">—</strong> <span id="cpuBadge" class="badge-mini">Not measured</span>
             <div class="meter"><div id="cpuBar" class="fill"></div></div>
           </li>
-          <li>Memory Usage: <strong id="memVal">—</strong> <span id="memBadge" class="badge-mini">—</span>
+          <li>JavaScript heap (where supported): <strong id="memVal">—</strong> <span id="memBadge" class="badge-mini">—</span>
             <div class="meter"><div id="memBar" class="fill"></div></div>
           </li>
           <li>Browser: <strong id="browserVal">—</strong></li>
           <li>OS: <strong id="osVal">—</strong></li>
         </ul>
-        <button id="metricsCsv" class="badge-mini" style="margin-top:10px">Download metrics CSV</button>
+        <p style="font-size:12px;color:var(--muted)">Browser diagnostics are limited to supported browser APIs, not system-wide CPU or RAM usage.</p><button id="metricsCsv" class="badge-mini" style="margin-top:10px">Download metrics CSV</button>
       </div>
     </section>
 
@@ -382,7 +382,7 @@
           labels simply prioritize language that is easy to understand for video call troubleshooting.</p>
       </details>
       <details>
-        <summary><strong>Does the test store or sell my data?</strong></summary>
+        <summary><strong>What data does the test use?</strong></summary>
         <p>No account is required. Results are calculated in your browser; synthetic test traffic goes to the test endpoints. The homepage also uses advertising, analytics and IP/ISP lookup services. See our <a href="/privacy">privacy policy</a> for details.</p>
       </details>
       <details>
