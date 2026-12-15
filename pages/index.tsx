@@ -9,6 +9,7 @@ export default function Home() {
         <meta name="description" content="Test download, upload, HTTP latency and jitter before Zoom, Microsoft Teams or Google Meet. Free, browser-based connection diagnostics." />
         <link rel="canonical" href="https://www.speedoodle.com/" />
       <link rel="stylesheet" href="/navigation.css" />
+      <link rel="stylesheet" href="/live-meter.css" />
       </Head>
       <div className="container" style={{ maxWidth: '1100px', margin: '0 auto', padding: '24px', textAlign: 'center' }}>
         <nav className="sd-nav" aria-label="Main navigation"><a className="sd-brand" href="/">Speedoodle</a><div className="sd-quick"><a href="/" aria-current="page">Speed Test</a><a href="/bandwidth-calculator">Calculator</a><a href="/research">Research</a><a href="/blog">Guides</a></div><details><summary>Menu</summary><div className="sd-menu"><span className="sd-group">Tests</span><a href="/" aria-current="page">Speed Test</a><a href="/webcam-test">Webcam Test</a><a href="/microphone-test">Microphone Test</a><a href="/internet-stability-test">Internet Stability Test</a><a href="/bufferbloat-test">Bufferbloat Test</a><a href="/packet-loss-test">Peer Message Loss Test</a><span className="sd-group">Resources</span><a href="/bandwidth-calculator">Home Internet Calculator</a><a href="/research">Research Center</a><a href="/blog">Guides</a><a href="/faq">FAQ</a><a href="/contact">Contact</a></div></details></nav>
@@ -31,7 +32,14 @@ export default function Home() {
           <div className="tile"><h3>Jitter</h3><div id="jitterVal" className="value">—</div><span className="unit">ms</span></div>
         </section>
 
-        <div className="go-wrap" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '20px 0' }}>
+        <section id="liveMeter" className="sd-live" data-phase="latency" aria-labelledby="liveTitle" hidden>
+  <h2 id="liveTitle">Live connection test</h2>
+  <ol className="sd-live-steps" aria-label="Test stages"><li id="liveStep0">Latency</li><li id="liveStep1">Download</li><li id="liveStep2">Upload</li><li id="liveStep3">Results</li></ol>
+  <svg className="sd-live-svg" viewBox="0 0 360 250" aria-hidden="true"><path className="sd-live-track" d="M 106.46 216.54 A 104 104 0 1 1 253.54 216.54"/><path id="liveArc" className="sd-live-arc" d="M 106.46 216.54 A 104 104 0 1 1 253.54 216.54" pathLength="100" strokeDasharray="100 100" strokeDashoffset="100" visibility="hidden"/><line className="sd-live-tick" x1="97.98" y1="225.02" x2="94.44" y2="228.56"/><text id="liveTick0" className="sd-live-label" x="81.71" y="241.29">0</text><line className="sd-live-tick" x1="66.23" y1="165.63" x2="61.32" y2="166.61"/><text id="liveTick1" className="sd-live-label" x="43.67" y="170.12">1</text><line className="sd-live-tick" x1="72.83" y1="98.61" x2="68.21" y2="96.70"/><text id="liveTick2" className="sd-live-label" x="51.58" y="89.81">5</text><line className="sd-live-tick" x1="115.55" y1="46.55" x2="112.78" y2="42.39"/><text id="liveTick3" className="sd-live-label" x="102.78" y="27.43">10</text><line className="sd-live-tick" x1="180.00" y1="27.00" x2="180.00" y2="22.00"/><text id="liveTick4" className="sd-live-label" x="180.00" y="4.00">25</text><line className="sd-live-tick" x1="244.45" y1="46.55" x2="247.22" y2="42.39"/><text id="liveTick5" className="sd-live-label" x="257.22" y="27.43">100</text><line className="sd-live-tick" x1="287.17" y1="98.61" x2="291.79" y2="96.70"/><text id="liveTick6" className="sd-live-label" x="308.42" y="89.81">250</text><line className="sd-live-tick" x1="293.77" y1="165.63" x2="298.68" y2="166.61"/><text id="liveTick7" className="sd-live-label" x="316.33" y="170.12">500</text><line className="sd-live-tick" x1="262.02" y1="225.02" x2="265.56" y2="228.56"/><text id="liveTick8" className="sd-live-label" x="278.29" y="241.29">1000</text><text id="liveValue" className="sd-live-number" x="180" y="141">—</text><text id="liveUnit" className="sd-live-unit" x="180" y="166">ms</text></svg>
+  <p id="liveStatus" className="sd-live-status" role="status">Preparing test</p><p id="liveDetail" className="sd-live-detail">Waiting for measurements</p>
+  <button id="liveCancel" type="button">Cancel test</button>
+</section>
+        <div id="sdGoWrap" className="go-wrap" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '20px 0' }}>
           <button
             className="go"
             id="startBtn"
