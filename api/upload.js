@@ -1,6 +1,7 @@
 const MAX_BYTES = 5 * 1024 * 1024; // 5 MB per request
 
 module.exports = (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
@@ -25,6 +26,8 @@ module.exports = (req, res) => {
   });
   req.on('end', () => {
     if (!res.writableEnded) {
+      if (!received) return res.status(400).end();
+      res.setHeader('X-Speedoodle-Received-Bytes', String(received));
       res.status(200).end();
     }
   });
