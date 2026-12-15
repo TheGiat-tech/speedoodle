@@ -193,8 +193,9 @@
     </section>
 
     <div class="go-wrap">
-      <button id="startBtn" class="go" type="button" aria-label="Start speed test">GO</button>
+      <button id="startBtn" class="go" type="button" aria-label="Start speed test" aria-describedby="measurementNotice">GO</button>
     </div>
+    <p id="measurementNotice" style="text-align:center;color:var(--muted);font-size:13px">This test can transfer up to 160 MiB of synthetic payload (plus protocol overhead). Use Wi-Fi if data is limited. Close other downloads, streams and VPNs if permitted. Download and idle HTTP latency use Cloudflare; upload uses Speedoodle hosting. Results depend on the route and server.</p>
     <div id="busy" class="busy" role="status">Testing...</div>
 
     <section class="card" style="margin-top:14px">
@@ -244,6 +245,7 @@
     <section class="card" style="margin:18px 0 8px" aria-live="polite">
       <h3 style="margin:0 0 10px;color:var(--muted);font-size:14px">Connection Status</h3>
       <div id="verdict" style="color:#c4d0e0;font-size:14px">—</div>
+      <p id="measurementDetails" style="color:var(--muted);font-size:13px"></p>
       <a id="resultRecommendation" href="/bandwidth-calculator.html" hidden style="margin-top:12px;color:var(--teal)"></a>
     </section>
 
@@ -289,8 +291,7 @@
         Google Meet session, but it can help you estimate how your
         connection behaves under pressure and helps you understand whether home Wi-Fi, an office network, or a
         temporary coworking space is robust enough for client meetings. Throughout the run we capture precise
-        timestamps that allow the app to calculate throughput, latency and jitter in near real time without ever
-        storing personal details.
+        timestamps that allow the app to calculate throughput, latency and jitter in near real time without sending measurement results to a collection service. Test endpoints receive ordinary connection metadata.
       </p>
       <p>
         The live chart at the top of the page visualizes every burst of traffic. Spikes highlight moments where
@@ -306,15 +307,14 @@
         Download speed controls how clearly you can see your colleagues, how fast shared screens load, and how
         smoothly cloud documents update during a meeting. Upload speed is equally critical because every spoken
         word, webcam frame, and shared slide you produce needs to travel upstream without delay. Speedoodle
-        measures both directions multiple times and averages the performance so that a temporary hiccup does not
-        skew the results. We recommend recording the values in a spreadsheet or using the built-in CSV export to
+        measures both directions in adaptive parallel batches and reports successful payload bytes divided by measured batch time, after an excluded calibration batch. A bounded test may not saturate fast links. We recommend recording the values in a spreadsheet or using the built-in CSV export to
         share results with your IT department. Consistent numbers above the recommendations table later on mean
         you can confidently host webinars, sales demos, and all-hands calls.
       </p>
       <h3>Understanding Ping and Jitter</h3>
       <p>
-        Ping here is the average round-trip time of HTTP requests to the test server, not your conference platform.
-        Jitter is the variation in those request times. These short samples are estimates and may differ from
+        Ping here is the median of up to 20 idle HTTP round trips to Cloudflare after three warm-up requests, not your conference platform.
+        Jitter is the mean absolute difference between adjacent successful probes; failed probes are reported separately. These samples are estimates and may differ from
         measurements taken during a video call. If jitter stays elevated, the checklist below offers ways to tame wireless noise, adjust
         QoS rules on your router, or schedule calls outside of busy household hours.
       </p>
