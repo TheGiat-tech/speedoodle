@@ -111,10 +111,10 @@ export default function Home() {
           <a id="resultRecommendation" href="/bandwidth-calculator.html" hidden />
         </section>
         <p>Platform requirements vary by call type. See <a href="https://support.zoom.com/hc/en/article?id=zm_kb&amp;sysparm_article=KB0066166">Zoom</a>, <a href="https://support.google.com/meet/answer/10620583?hl=en">Google Meet</a> and <a href="https://learn.microsoft.com/en-us/microsoftteams/prepare-network">Microsoft Teams</a> guidance.</p>
-        <p><a href="/blog/how-much-bandwidth-zoom.html">Zoom bandwidth requirements</a> · <a href="/blog/how-to-fix-choppy-video-calls.html">Fix choppy video calls</a> · <a href="/blog/lowering-latency-hybrid-teams.html">Reduce latency for Teams</a></p>
+        <p><a href="/blog/how-much-bandwidth-zoom">Zoom bandwidth requirements</a> · <a href="/blog/how-to-fix-choppy-video-calls">Fix choppy video calls</a> · <a href="/blog/lowering-latency-hybrid-teams">Reduce latency for Teams</a></p>
         <p><a href="/bandwidth-calculator">Calculate home internet bandwidth for work, streaming and gaming</a></p>
         <p><a href="/research">Speedoodle Internet Research Center</a> · <a href="/blog/">US home internet and remote work guides</a></p>
-        <p>Ping is median idle HTTP round-trip delay after connection warm-up. Jitter is mean absolute variation between adjacent successful probes. These are not video-provider media metrics. This test does not measure packet loss.</p>
+        <p>Ping is median idle HTTP round-trip delay after connection warm-up. Jitter is mean absolute variation between adjacent successful probes. These are not video-provider media metrics. This test does not measure packet loss. The call quality score is a planning heuristic, not a guarantee of actual meeting performance.</p>
         <section aria-labelledby="private-diagnostics"><h2 id="private-diagnostics">Private browser diagnostics</h2><p>Camera and microphone media stay on your device. Network tests use synthetic traffic.</p><ul><li><a href="/webcam-test">Webcam Test</a></li><li><a href="/microphone-test">Microphone Test</a></li><li><a href="/internet-stability-test">Internet Stability Test</a></li><li><a href="/bufferbloat-test">Bufferbloat Test</a></li><li><a href="/packet-loss-test">WebRTC Peer Message Loss Test</a></li></ul></section>
         <footer style={{ marginTop: '32px', paddingBottom: '24px', color: '#9aa6bd', fontSize: '12px' }}>
           <a
