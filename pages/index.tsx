@@ -5,8 +5,9 @@ export default function Home() {
   return (
     <>
       <Head>
-        <title>Internet Speed Test | Speedoodle</title>
-        <meta name="description" content="Run a fast, accurate speed test for download, upload, and ping. Mobile-friendly and privacy-first." />
+        <title>Free Video Call Speed Test for Zoom, Teams &amp; Meet | Speedoodle</title>
+        <meta name="description" content="Test download, upload, HTTP latency and jitter before Zoom, Microsoft Teams or Google Meet. Free, browser-based connection diagnostics." />
+        <link rel="canonical" href="https://www.speedoodle.com/" />
       </Head>
       <div className="container" style={{ maxWidth: '1100px', margin: '0 auto', padding: '24px', textAlign: 'center' }}>
         <header style={{ marginTop: '8px' }}>
@@ -14,10 +15,10 @@ export default function Home() {
             Speedoodle <span style={{ color: '#21d0c3' }}>🚀</span>
           </p>
           <h1 style={{ fontWeight: 800, letterSpacing: '.2px', margin: '12px 0 0', fontSize: '32px', lineHeight: 1.2 }}>
-            Is Your Internet Ready for Flawless Video Calls?
+            Free Video Call Speed Test for Zoom, Teams &amp; Google Meet
           </h1>
           <p className="tagline" style={{ margin: '8px 0 0', color: '#9aa6bd' }}>
-            Accurately measure your download, upload, ping, and jitter.
+            Measure download, upload, HTTP latency and jitter before your next video call.
           </p>
         </header>
 
@@ -67,9 +68,9 @@ export default function Home() {
           <div className="card">
             <h3 style={{ margin: '0 0 10px', color: '#9aa6bd', fontSize: '14px' }}>Quality Recommendations</h3>
             <div style={{ color: '#9aa6bd', fontSize: '14px', lineHeight: 1.7 }}>
-              <div><strong style={{ color: '#e6edf6' }}>HD 720p</strong>: ≥ 1.2 Mbps up/down</div>
-              <div><strong style={{ color: '#e6edf6' }}>Full HD 1080p</strong>: ≥ 3 Mbps down, ≥ 2.5 Mbps up</div>
-              <div><strong style={{ color: '#e6edf6' }}>Large Group</strong>: ≥ 5–10 Mbps up/down</div>
+              <div><strong style={{ color: '#e6edf6' }}>Zoom 720p (1:1)</strong>: 1.2 Mbps up/down</div>
+              <div><strong style={{ color: '#e6edf6' }}>Zoom 1080p</strong>: 3 Mbps down, 3.8 Mbps up</div>
+              <div><strong style={{ color: '#e6edf6' }}>Zoom group 720p</strong>: 1.8 Mbps down, 2.6 Mbps up</div>
             </div>
           </div>
           <div className="card">
@@ -97,6 +98,8 @@ export default function Home() {
           <div id="verdict">—</div>
           <a id="resultRecommendation" href="/bandwidth-calculator.html" hidden />
         </section>
+        <p>Platform requirements vary by call type. See <a href="https://support.zoom.com/hc/en/article?id=zm_kb&amp;sysparm_article=KB0066166">Zoom</a>, <a href="https://support.google.com/meet/answer/10620583?hl=en">Google Meet</a> and <a href="https://learn.microsoft.com/en-us/microsoftteams/prepare-network">Microsoft Teams</a> guidance.</p>
+        <p><a href="/blog/how-much-bandwidth-zoom.html">Zoom bandwidth requirements</a> · <a href="/blog/how-to-fix-choppy-video-calls.html">Fix choppy video calls</a> · <a href="/blog/lowering-latency-hybrid-teams.html">Reduce latency for Teams</a></p>
         <p><a href="/bandwidth-calculator.html">Estimate bandwidth for simultaneous video calls</a></p>
         <p>Ping and jitter are estimates based on HTTP requests to the test server, not your video call provider. This test does not measure packet loss.</p>
         <footer style={{ marginTop: '32px', paddingBottom: '24px', color: '#9aa6bd', fontSize: '12px' }}>
