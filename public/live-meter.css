@@ -1,0 +1,24 @@
+/* Speedoodle live instrument. Native SVG, no external assets. */
+.sd-live[hidden],#sdGoWrap[hidden],#liveCancel[hidden]{display:none!important}
+.sd-live{--meter-accent:#21d0c3;box-sizing:border-box;max-width:560px;margin:16px auto 20px;padding:18px 16px 20px;border:1px solid #344459;border-radius:22px;background:radial-gradient(ellipse at 50% 35%,#1b3040 0%,#171e2b 65%);color:#e6edf6;text-align:center;font-family:system-ui,sans-serif}
+.sd-live[data-phase="latency"]{--meter-accent:#60a5fa}
+.sd-live[data-phase="upload"]{--meter-accent:#b59bff}
+.sd-live[data-phase="complete"]{--meter-accent:#21d0c3}
+.sd-live[data-phase="failed"],.sd-live[data-phase="cancelled"]{--meter-accent:#f2c94c}
+.sd-live h2{font-size:18px;margin:0;color:#e6edf6}
+.sd-live-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;list-style:none;margin:16px 0 4px;padding:0}
+.sd-live-steps li{font-size:clamp(10px,2.9vw,13px);color:#aebbd0;padding:7px 1px;border-top:3px solid #3a485b}
+.sd-live-steps li[data-state="active"]{border-color:var(--meter-accent);color:#fff;font-weight:750}
+.sd-live-steps li[data-state="done"]{border-color:#21d0c3;color:#b7f9ef}
+.sd-live-svg{display:block;width:100%;height:auto;max-width:430px;margin:0 auto}
+.sd-live-track{fill:none;stroke:#344155;stroke-width:17;stroke-linecap:round}
+.sd-live-arc{fill:none;stroke:var(--meter-accent);stroke-width:17;stroke-linecap:round;transition:stroke-dashoffset .32s ease,stroke .2s ease}
+.sd-live-tick{stroke:#8294ac;stroke-width:1.5}
+.sd-live-label{font-size:11px;fill:#b9c6d8;font-weight:600;text-anchor:middle;dominant-baseline:middle}
+.sd-live-number{font-size:45px;font-weight:800;fill:#f1f6ff;text-anchor:middle;font-variant-numeric:tabular-nums}
+.sd-live-unit{font-size:13px;fill:#aebbd0;text-anchor:middle}
+.sd-live-status{font-size:16px;font-weight:650;color:#e6edf6;margin:0;min-height:24px}
+.sd-live-detail{font-size:13px;color:#aebbd0;min-height:20px;margin:5px 0 13px}
+#liveCancel{min-height:44px;border:1px solid #718198;background:transparent;border-radius:24px;padding:8px 24px;font:600 15px system-ui;color:#e6edf6;cursor:pointer}
+#liveCancel:focus-visible,#startBtn:focus-visible{outline:3px solid #a3f4ec;outline-offset:4px}
+@media(prefers-reduced-motion:reduce){.sd-live-arc{transition:none}}
