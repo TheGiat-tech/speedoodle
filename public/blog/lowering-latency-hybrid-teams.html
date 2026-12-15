@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Lower Latency for Hybrid Teams – Speedoodle</title>
   <meta name="description" content="Cut meeting latency for hybrid teams by measuring ping, jitter, and upload with Speedoodle and deploying routing, QoS, and edge fixes." />
-  <link rel="canonical" href="https://www.speedoodle.com/blog/lowering-latency-hybrid-teams.html" />
+  <link rel="canonical" href="https://www.speedoodle.com/blog/lowering-latency-hybrid-teams" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <meta property="og:title" content="Lower Latency for Hybrid Teams – Speedoodle" />
   <meta property="og:description" content="Understand why latency matters, how to benchmark ping and jitter with Speedoodle, and how to engineer faster hybrid collaboration." />
   <meta property="og:type" content="article" />
-  <meta property="og:url" content="https://www.speedoodle.com/blog/lowering-latency-hybrid-teams.html" />
+  <meta property="og:url" content="https://www.speedoodle.com/blog/lowering-latency-hybrid-teams" />
   <meta property="og:image" content="https://www.speedoodle.com/images/hybrid-latency-map.svg" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Lower Latency for Hybrid Teams – Speedoodle" />
@@ -23,7 +23,7 @@
     "@type": "Article",
     "mainEntityOfPage": {
       "@type": "WebPage",
-      "@id": "https://www.speedoodle.com/blog/lowering-latency-hybrid-teams.html"
+      "@id": "https://www.speedoodle.com/blog/lowering-latency-hybrid-teams"
     },
     "headline": "Lower Latency for Hybrid Teams",
     "description": "Cut meeting latency for hybrid teams by measuring ping, jitter, and upload with Speedoodle and deploying routing, QoS, and edge fixes.",
@@ -51,13 +51,16 @@
     "@type": "BreadcrumbList",
     "itemListElement": [
       {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://www.speedoodle.com/"},
-      {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://www.speedoodle.com/blog/"},
-      {"@type": "ListItem", "position": 3, "name": "Lowering latency for hybrid teams", "item": "https://www.speedoodle.com/blog/lowering-latency-hybrid-teams.html"}
+      {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://www.speedoodle.com/blog"},
+      {"@type": "ListItem", "position": 3, "name": "Lowering latency for hybrid teams", "item": "https://www.speedoodle.com/blog/lowering-latency-hybrid-teams"}
     ]
   }
   </script>
+<link rel="stylesheet" href="/navigation.css">
 </head>
 <body>
+<nav class="sd-nav" aria-label="Main navigation"><a class="sd-brand" href="/">Speedoodle</a><div class="sd-quick"><a href="/">Speed Test</a><a href="/bandwidth-calculator">Calculator</a><a href="/research">Research</a><a href="/blog">Guides</a></div><details><summary>Menu</summary><div class="sd-menu"><span class="sd-group">Tests</span><a href="/">Speed Test</a><a href="/webcam-test">Webcam Test</a><a href="/microphone-test">Microphone Test</a><a href="/internet-stability-test">Internet Stability Test</a><a href="/bufferbloat-test">Bufferbloat Test</a><a href="/packet-loss-test">Peer Message Loss Test</a><span class="sd-group">Resources</span><a href="/bandwidth-calculator">Home Internet Calculator</a><a href="/research">Research Center</a><a href="/blog">Guides</a><a href="/faq">FAQ</a><a href="/contact">Contact</a></div></details></nav>
+
   <header class="article-header">
     <a href="/" class="back-link">← Back to Speedoodle</a>
     <p class="label">Network Optimization</p>
@@ -81,7 +84,7 @@
     <h2>What is latency for hybrid teams and why it matters</h2>
     <p>Latency is the time it takes for packets to travel from your device to the meeting service and back. Jitter measures variation between those packets. When latency surpasses 150 ms, hybrid teams experience awkward pauses, especially when multiple speakers coordinate brainstorms or live troubleshooting. A consistent 50–80 ms keeps conversation natural.</p>
     <p>Distributed teams introduce more failure points than a single headquarters. Branch offices might hairpin through a legacy data center, remote employees connect through consumer routers, and VPN gateways can add 40–80 ms of overhead. Without measuring each segment, leaders cannot pinpoint whether to upgrade broadband, reconfigure firewalls, or add more regional meeting infrastructure.</p>
-    <p>If your team also struggles with frozen video, pair these guidelines with the practical fixes in <a href="/blog/how-to-fix-choppy-video-calls.html">our choppy video call checklist</a>.</p>
+    <p>If your team also struggles with frozen video, pair these guidelines with the practical fixes in <a href="/blog/how-to-fix-choppy-video-calls">our choppy video call checklist</a>.</p>
     <h2>How to measure latency (ping, jitter, and upload included)</h2>
     <p>Establish a repeatable testing cadence. Run Speedoodle from every network you manage—headquarters, satellite offices, executive home offices, and VPN exits. Capture download, upload, ping, and jitter for at least three test windows: morning standup hours, afternoon collaboration time, and late-evening maintenance windows.</p>
     <p>Log the ISP, router model, connection type, and whether split tunneling is active. When ping varies more than 40 ms between runs, examine local Wi-Fi first, then compare results with a direct Ethernet test. If Ethernet is stable but VPN users suffer, review tunnel routing and consider regional egress nodes.</p>
@@ -115,8 +118,8 @@
     <section class="related-reading">
       <h2>Related reading</h2>
       <ul>
-        <li><a href="/blog/how-much-bandwidth-zoom.html">Zoom Bandwidth Requirements Guide</a></li>
-        <li><a href="/blog/understanding-packet-loss-video-meetings.html">Understanding Packet Loss in Video Meetings</a></li>
+        <li><a href="/blog/how-much-bandwidth-zoom">Zoom Bandwidth Requirements Guide</a></li>
+        <li><a href="/blog/understanding-packet-loss-video-meetings">Understanding Packet Loss in Video Meetings</a></li>
       </ul>
     </section>
     <p class="cta">Before you tweak settings, run a quick <a href="https://www.speedoodle.com/">internet speed test</a> to baseline your ping and jitter.</p>
