@@ -103,6 +103,7 @@ export default function Home() {
         <p><a href="/bandwidth-calculator">Calculate home internet bandwidth for work, streaming and gaming</a></p>
         <p><a href="/research">Speedoodle Internet Research Center</a> · <a href="/blog/">US home internet and remote work guides</a></p>
         <p>Ping and jitter are estimates based on HTTP requests to the test server, not your video call provider. This test does not measure packet loss.</p>
+        <section aria-labelledby="private-diagnostics"><h2 id="private-diagnostics">Private browser diagnostics</h2><p>Camera and microphone media stay on your device. Network tests use synthetic traffic.</p><ul><li><a href="/webcam-test">Webcam Test</a></li><li><a href="/microphone-test">Microphone Test</a></li><li><a href="/internet-stability-test">Internet Stability Test</a></li><li><a href="/bufferbloat-test">Bufferbloat Test</a></li><li><a href="/packet-loss-test">WebRTC Peer Message Loss Test</a></li></ul></section>
         <footer style={{ marginTop: '32px', paddingBottom: '24px', color: '#9aa6bd', fontSize: '12px' }}>
           <a
             href="https://althunt.io/compare/speedoodle-vs-speedtest"
