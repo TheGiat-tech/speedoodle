@@ -8,8 +8,10 @@ export default function Home() {
         <title>Free Video Call Speed Test for Zoom, Teams &amp; Meet | Speedoodle</title>
         <meta name="description" content="Test download, upload, HTTP latency and jitter before Zoom, Microsoft Teams or Google Meet. Free, browser-based connection diagnostics." />
         <link rel="canonical" href="https://www.speedoodle.com/" />
+      <link rel="stylesheet" href="/navigation.css" />
       </Head>
       <div className="container" style={{ maxWidth: '1100px', margin: '0 auto', padding: '24px', textAlign: 'center' }}>
+        <nav className="sd-nav" aria-label="Main navigation"><a className="sd-brand" href="/">Speedoodle</a><div className="sd-quick"><a href="/" aria-current="page">Speed Test</a><a href="/bandwidth-calculator">Calculator</a><a href="/research">Research</a><a href="/blog">Guides</a></div><details><summary>Menu</summary><div className="sd-menu"><span className="sd-group">Tests</span><a href="/" aria-current="page">Speed Test</a><a href="/webcam-test">Webcam Test</a><a href="/microphone-test">Microphone Test</a><a href="/internet-stability-test">Internet Stability Test</a><a href="/bufferbloat-test">Bufferbloat Test</a><a href="/packet-loss-test">Peer Message Loss Test</a><span className="sd-group">Resources</span><a href="/bandwidth-calculator">Home Internet Calculator</a><a href="/research">Research Center</a><a href="/blog">Guides</a><a href="/faq">FAQ</a><a href="/contact">Contact</a></div></details></nav>
         <header style={{ marginTop: '8px' }}>
           <p className="brand" style={{ margin: 0, fontWeight: 700, fontSize: '16px', textTransform: 'uppercase', letterSpacing: '1.5px', color: '#9aa6bd' }}>
             Speedoodle <span style={{ color: '#21d0c3' }}>🚀</span>
