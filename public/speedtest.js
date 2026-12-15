@@ -91,7 +91,7 @@
   const CF_UP='/api/upload';
   const MiB=1024*1024;
   const LIMITS={download:128*MiB,upload:32*MiB};
-  const settings={download:{initial:MiB,max:8*MiB,parallel:4},upload:{initial:256*1024,max:4*MiB,parallel:3}};
+  const settings={download:{initial:256*1024,max:8*MiB,parallel:4},upload:{initial:64*1024,max:4*MiB,parallel:3}};
   let activeTest=null;
   function assertActive(signal){if(signal.aborted)throw new Error('Test interrupted');}
   async function request(url,opts,signal,timeoutMs,expectedBytes){
@@ -110,7 +110,7 @@
         finally{reader.releaseLock();}
       }else{bytes=(await response.arrayBuffer()).byteLength;}
       if(expectedBytes!==null&&bytes!==expectedBytes)throw new Error('Incomplete download');
-      assertActive(signal);
+      assertActive(signal);assertActive(ctl.signal);
       return bytes;
     }finally{clearTimeout(timer);signal.removeEventListener('abort',abort);}
   }
@@ -155,7 +155,7 @@
     // Reserve payload before each request. Cap includes the calibration batch.
     while(reserved<limit&&performance.now()-phaseStart<18000){
       assertActive(signal);
-      const count=Math.min(cfg.parallel,Math.floor((limit-reserved)/size));
+      const count=Math.min(warm?1:cfg.parallel,Math.floor((limit-reserved)/size));
       if(count<1)break;
       reserved+=size*count;
       const t=performance.now();
@@ -235,7 +235,7 @@
       setScoreTarget(scoreConnection(all));
       if(badge) badge.textContent=qualityLabel(all);
       if(ver) ver.textContent=verdictText(all)+(p.pingFailures?' • '+p.pingFailures+' of 20 HTTP latency probes failed.':'');
-      const method=$('measurementDetails');if(method)method.textContent='Cloudflare: download and idle HTTP latency. Speedoodle hosting: upload. '+p.pingSamples+'/20 latency samples; download '+down.batches+' measured batches, upload '+up.batches+' measured batches. Bounded test; results are path-specific.';
+      const method=$('measurementDetails');if(method)method.textContent='Cloudflare: download and idle HTTP latency. Speedoodle hosting: upload. '+p.pingSamples+'/20 latency samples; download '+down.batches+' measured batches, upload '+up.batches+' measured batches. Bounded test; results are path-specific.'+(down.capped||up.capped?' Data budget reached; faster links may be underestimated.':'');
       showRecommendation(all);
       addResult('Download (Mbps)',d.downMbps.toFixed(2));
       addResult('Upload (Mbps)',u.upMbps.toFixed(2));
