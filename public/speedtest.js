@@ -30,7 +30,6 @@
     if(el.dataset) delete el.dataset.final;
     el.textContent='—';
   }
-  function metricValue(id,max=200){ resetMetric(id); const v=Math.random()*max; animateCounter($(id),v,1400); return v; }
 
   // ===== CSV builder =====
   const csvData = { results:[] };
@@ -83,73 +82,101 @@
 
   // ===== scoring & verdict =====
   function scoreConnection(o){ const down=Math.min(o.downMbps/100,1)*35; const up=Math.min(o.upMbps/20,1)*35; const ping=Math.min(15/Math.max(o.pingMs,1),1)*20; const jit=Math.min(5/Math.max(o.jitterMs,1),1)*10; return Math.round(down+up+ping+jit); }
-  function qualityLabel(o){ if(o.downMbps>=3&&o.upMbps>=2.5&&o.pingMs<=60) return 'Excellent for 1080p'; if(o.downMbps>=1.2&&o.upMbps>=1.2&&o.pingMs<=100) return 'Good for 720p'; if(o.downMbps>=0.6&&o.upMbps>=0.6) return 'Okay for basic video'; return 'Poor - audio only'; }
+  function qualityLabel(o){ if(o.downMbps>=3&&o.upMbps>=3.8&&o.pingMs<=60&&o.jitterMs<=20) return 'Excellent for 1080p'; if(o.downMbps>=1.2&&o.upMbps>=1.2&&o.pingMs<=100&&o.jitterMs<=30) return 'Good for 720p'; if(o.downMbps>=0.6&&o.upMbps>=0.6) return 'Okay for basic video'; return 'Poor - audio only'; }
   function verdictText(o){ const parts=[]; if(o.downMbps<1.2||o.upMbps<1.2) parts.push('Low bandwidth'); if(o.pingMs>80) parts.push('High latency'); if(o.jitterMs>20) parts.push('High jitter'); return parts.length?('• '+parts.join('\n• ')):'Looks great for video calls.'; }
 
-  // ===== endpoints & helpers =====
+  // ===== endpoints & measurement helpers =====
+  // Keep the existing destinations; changing the measurement path changes the result.
   const CF_DOWN='https://speed.cloudflare.com/__down?bytes=';
-  const CF_UP  ='/api/upload';
-  function fetchWithTimeout(url,opts={},timeoutMs=2000){ const c=('AbortController' in window)?new AbortController():null; if(c) opts.signal=c.signal; const t=setTimeout(()=>{ if(c) c.abort(); }, timeoutMs); return fetch(url,opts).finally(()=>clearTimeout(t)); }
-  function safeFillRandom(u8){ try{ if(!(crypto&&crypto.getRandomValues)) return; for(let i=0;i<u8.byteLength;i+=65536){ crypto.getRandomValues(u8.subarray(i,Math.min(i+65536,u8.byteLength))); } }catch(_){} }
-
-  // ===== tests =====
-  function testPing(samples=4){ const arr=[]; const one=()=>{ const t0=performance.now(); return fetchWithTimeout(CF_DOWN+'1',{cache:'no-store',mode:'cors'},1200).then(r=>{ if(!r.ok) throw new Error('Ping request failed'); arr.push(performance.now()-t0); }); }; let p=Promise.resolve(); for(let i=0;i<samples;i++) p=p.then(one); return p.then(()=>{ const mean=arr.reduce((a,b)=>a+b,0)/arr.length; const jit=Math.sqrt(arr.map(x=>(x-mean)**2).reduce((a,b)=>a+b,0)/arr.length); return {pingMs:mean,jitterMs:jit}; }); }
-  async function testDownload(ms=3500, parallel=3){
-    let loaded=0, failed=false, dlEMA=null;
-    const start=performance.now(), end=start+ms;
-    async function run(){
-      while(!failed && performance.now()<end){
-        const remaining=end-performance.now(); if(remaining<=0) break;
-        const controller=('AbortController' in window)?new AbortController():null;
-        const timer=controller?setTimeout(()=>controller.abort(),remaining):null;
-        try{
-          const response=await fetch(CF_DOWN+1024*1024,Object.assign({cache:'no-store',mode:'cors'},controller?{signal:controller.signal}:{}));
-          if(!response.ok) throw new Error('Download request failed: HTTP '+response.status);
-          if(response.body && response.body.getReader){
-            const reader=response.body.getReader();
-            while(true){
-              const {done,value}=await reader.read(); if(done) break;
-              if(value) loaded+=value.byteLength*8;
-              if(performance.now()>=end){ await reader.cancel(); break; }
-            }
-          }else{
-            const data=await response.arrayBuffer(); loaded+=data.byteLength*8;
-          }
-          const mbps=bitsToMbps(loaded/Math.max((performance.now()-start)/1000,0.001));
-          dlEMA=dlEMA==null?mbps:dlEMA*0.8+mbps*0.2; line.push(dlEMA);
-        }catch(error){
-          if(error.name!=='AbortError' || performance.now()<end-10){ failed=true; throw error; }
-        }finally{ if(timer) clearTimeout(timer); }
-      }
-    }
-    const results=await Promise.allSettled(Array.from({length:parallel},()=>run()));
-    const failure=results.find(result=>result.status==='rejected'); if(failure) throw failure.reason;
-    if(!loaded) throw new Error('Download test failed: no data received');
-    return {downMbps:bitsToMbps(loaded/((performance.now()-start)/1000))};
+  const CF_UP='/api/upload';
+  const MiB=1024*1024;
+  const LIMITS={download:128*MiB,upload:32*MiB};
+  const settings={download:{initial:MiB,max:8*MiB,parallel:4},upload:{initial:256*1024,max:4*MiB,parallel:3}};
+  let activeTest=null;
+  function assertActive(signal){if(signal.aborted)throw new Error('Test interrupted');}
+  async function request(url,opts,signal,timeoutMs,expectedBytes){
+    assertActive(signal);
+    const ctl=new AbortController();
+    const abort=()=>ctl.abort();
+    signal.addEventListener('abort',abort,{once:true});
+    const timer=setTimeout(abort,timeoutMs);
+    try{
+      const response=await fetch(url,{...opts,cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',signal:ctl.signal});
+      if(!response.ok)throw new Error('HTTP '+response.status);
+      let bytes=0;
+      if(response.body&&response.body.getReader){
+        const reader=response.body.getReader();
+        try{while(true){const {done,value}=await reader.read();if(done)break;bytes+=value.byteLength;if(expectedBytes!==null&&bytes>expectedBytes){await reader.cancel();throw new Error('Unexpected response size');}}}
+        finally{reader.releaseLock();}
+      }else{bytes=(await response.arrayBuffer()).byteLength;}
+      if(expectedBytes!==null&&bytes!==expectedBytes)throw new Error('Incomplete download');
+      assertActive(signal);
+      return bytes;
+    }finally{clearTimeout(timer);signal.removeEventListener('abort',abort);}
   }
-  async function testUpload(ms=2500, parallel=2){
-    const payload=new Uint8Array(64*1024); safeFillRandom(payload);
-    let sent=0, lastError, failed=false;
-    const start=performance.now(), end=start+ms;
-    async function run(){
-      while(!failed && performance.now()<end){
-        const remaining=end-performance.now();
-        if(remaining<=0) break;
-        try{
-          const response=await fetchWithTimeout(CF_UP,{method:'POST',cache:'no-store',headers:{'Content-Type':'application/octet-stream'},body:payload},Math.min(1500,remaining));
-          if(!response.ok) throw new Error('Upload request failed: HTTP '+response.status);
-          sent+=payload.byteLength*8;
-        }catch(error){
-          lastError=error;
-          if(error.name!=='AbortError' || performance.now()<end-10){ failed=true; throw error; }
-        }
-      }
-    }
-    const results=await Promise.allSettled(Array.from({length:parallel},()=>run()));
-    const failure=results.find(result=>result.status==='rejected'); if(failure) throw failure.reason;
-    if(!sent) throw new Error('Upload test failed: '+(lastError ? lastError.message : 'no completed uploads'));
-    return {upMbps:bitsToMbps(sent/((performance.now()-start)/1000))};
+  function randomPayload(size){
+    const payload=new Uint8Array(size);
+    for(let offset=0;offset<size;offset+=65536)crypto.getRandomValues(payload.subarray(offset,Math.min(size,offset+65536)));
+    return payload;
   }
+  function median(values){
+    const a=values.slice().sort((x,y)=>x-y),mid=Math.floor(a.length/2);
+    return a.length%2?a[mid]:(a[mid-1]+a[mid])/2;
+  }
+  function latencyStats(samples){
+    const valid=samples.filter(x=>Number.isFinite(x)&&x>=0);
+    if(valid.length<16)throw new Error('Insufficient successful latency samples');
+    const differences=[];
+    for(let i=1;i<samples.length;i++)if(Number.isFinite(samples[i])&&Number.isFinite(samples[i-1]))differences.push(Math.abs(samples[i]-samples[i-1]));
+    if(differences.length<12)throw new Error('Insufficient adjacent latency samples');
+    return {pingMs:median(valid),jitterMs:differences.reduce((a,b)=>a+b,0)/differences.length,pingFailures:samples.length-valid.length,pingSamples:valid.length};
+  }
+  async function testPing(signal){
+    // Warm DNS/TLS/HTTP connection; never mix these setup requests into idle latency.
+    const probe=async()=>{const t=performance.now();await request(CF_DOWN+'1',{mode:'cors'},signal,3500,1);return performance.now()-t;};
+    for(let i=0;i<3;i++){assertActive(signal);try{await probe();}catch(e){if(signal.aborted)throw e;}}
+    const samples=[];
+    for(let i=0;i<20;i++){
+      assertActive(signal);
+      try{samples.push(await probe());}catch(e){if(signal.aborted)throw e;samples.push(null);}
+      if(samples.filter(x=>x===null).length>4)throw new Error('Too many failed latency probes');
+    }
+    return latencyStats(samples);
+  }
+  function nextSize(size,elapsed,max){
+    // Aim for ~0.9s per parallel batch; grow at most 4x, shrink at most 2x.
+    return Math.max(64*1024,Math.min(max,Math.round(size*Math.max(.5,Math.min(4,900/Math.max(1,elapsed)))/(64*1024))*64*1024));
+  }
+  async function transfer(direction,signal,onProgress){
+    const cfg=settings[direction],limit=LIMITS[direction];
+    let reserved=0,measured=0,measuredMs=0,size=cfg.initial,batches=0,warm=true,payload=null;
+    if(direction==='upload')payload=randomPayload(cfg.max);
+    const phaseStart=performance.now();
+    // Reserve payload before each request. Cap includes the calibration batch.
+    while(reserved<limit&&performance.now()-phaseStart<18000){
+      assertActive(signal);
+      const count=Math.min(cfg.parallel,Math.floor((limit-reserved)/size));
+      if(count<1)break;
+      reserved+=size*count;
+      const t=performance.now();
+      const wave=await Promise.allSettled(Array.from({length:count},()=>direction==='download'
+        ?request(CF_DOWN+size,{mode:'cors'},signal,12000,size)
+        :request(CF_UP,{method:'POST',headers:{'Content-Type':'application/octet-stream'},body:payload.subarray(0,size)},signal,12000,null)));
+      assertActive(signal);
+      const elapsed=performance.now()-t;
+      const failure=wave.find(x=>x.status==='rejected');if(failure)throw failure.reason;
+      if(!(elapsed>0))throw new Error('Invalid measurement duration');
+      const completed=size*count;
+      if(warm){warm=false;}else{measured+=completed;measuredMs+=elapsed;batches++;if(onProgress)onProgress(measured*8/measuredMs/1000);}
+      size=nextSize(size,elapsed,cfg.max);
+      if(batches>=2&&measuredMs>=6500)break;
+      // Last batch can use the remaining budget without exceeding the hard cap.
+      size=Math.min(size,Math.floor((limit-reserved)/Math.max(1,cfg.parallel)/(64*1024))*64*1024||size);
+    }
+    if(batches<1||measuredMs<=0)throw new Error('Not enough completed transfer samples');
+    return {mbps:measured*8/measuredMs/1000,bytes:measured,durationMs:measuredMs,batches,trafficBytes:reserved,capped:reserved>=limit-4*MiB};
+  }
+  window.__speedoodle.measurement={latencyStats,nextSize,limits:LIMITS};
 
   function showRecommendation(result){
     const el=$('resultRecommendation'); if(!el) return;
@@ -164,7 +191,6 @@
     el.href=href; el.textContent=text; el.hidden=false;
   }
 
-  function runDemo(){ const ping=metricValue('pingVal',140); const jitter=metricValue('jitterVal',40); line.clear(); let cur=5, steps=140, i=0; (function tick(){ const target=i<90?Math.min(180,cur+Math.random()*6):Math.max(40,cur-Math.random()*3); cur=Math.max(5,Math.min(200,target)); line.push(cur); setScoreTarget(scoreConnection({downMbps:cur,upMbps:0.8,pingMs:ping,jitterMs:jitter})); i++; if(i<steps){ setTimeout(tick,35); return; } const dl=Math.max(30,Math.min(200,cur+(Math.random()*10-5))); const ul=0.8+Math.random()*1.2; animateCounter($('dlVal'), dl, 900); animateCounter($('ulVal'), ul, 900); const all={downMbps:dl,upMbps:ul,pingMs:ping,jitterMs:jitter}; setScoreTarget(scoreConnection(all)); $('scoreBadge').textContent=qualityLabel(all); $('verdict').textContent=verdictText(all)+' (demo)'; })(); }
 
   // ===== CPU & memory =====
   function setBadge(id,pct){ const el=$(id); if(!el) return; el.classList.remove('status-ok','status-warn','status-bad'); if(pct<60){ el.textContent='OK'; el.classList.add('status-ok'); } else if(pct<85){ el.textContent='High'; el.classList.add('status-warn'); } else { el.textContent='Very High'; el.classList.add('status-bad'); } }
@@ -181,37 +207,57 @@
   function setBusy(b){ if(busyEl){ b?busyEl.classList.add('show'):busyEl.classList.remove('show'); } if(btn){ btn.disabled=b; if(b){ btn.style.opacity='0.5'; btn.style.cursor='not-allowed'; } else { btn.style.opacity='1'; btn.style.cursor='pointer'; } } }
 
   async function runFullTest(){
+    if(activeTest)return;
+    const controller=new AbortController();activeTest=controller;
+    const signal=controller.signal;
     setBusy(true);
     ['dlVal','ulVal','pingVal','jitterVal'].forEach(id=>resetMetric(id));
     line.clear(); csvData.results=[];
     const ver=$('verdict'); if(ver) ver.textContent='—';
+    const method=$('measurementDetails');if(method)method.textContent='Measuring…';
     const badge=$('scoreBadge'); if(badge) badge.textContent='—';
     const recommendation=$('resultRecommendation'); if(recommendation) recommendation.hidden=true;
     setScoreTarget(0);
     try{
-      const p=await testPing(4);
+      if(busyEl)busyEl.textContent='Measuring idle HTTP latency…';
+      const p=await testPing(signal);
       animateCounter($('pingVal'), p.pingMs, 500);
       animateCounter($('jitterVal'), p.jitterMs, 500);
-      const d=await testDownload(3500,3);
+      if(busyEl)busyEl.textContent='Measuring download…';
+      const down=await transfer('download',signal,v=>line.push(v));
+      const d={downMbps:down.mbps};
       animateCounter($('dlVal'), d.downMbps, 900);
-      const u=await testUpload(2500,2);
+      if(busyEl)busyEl.textContent='Measuring upload…';
+      const up=await transfer('upload',signal);
+      const u={upMbps:up.mbps};
       animateCounter($('ulVal'), u.upMbps, 900);
       const all={downMbps:d.downMbps,upMbps:u.upMbps,pingMs:p.pingMs,jitterMs:p.jitterMs};
       setScoreTarget(scoreConnection(all));
       if(badge) badge.textContent=qualityLabel(all);
-      if(ver) ver.textContent=verdictText(all);
+      if(ver) ver.textContent=verdictText(all)+(p.pingFailures?' • '+p.pingFailures+' of 20 HTTP latency probes failed.':'');
+      const method=$('measurementDetails');if(method)method.textContent='Cloudflare: download and idle HTTP latency. Speedoodle hosting: upload. '+p.pingSamples+'/20 latency samples; download '+down.batches+' measured batches, upload '+up.batches+' measured batches. Bounded test; results are path-specific.';
       showRecommendation(all);
       addResult('Download (Mbps)',d.downMbps.toFixed(2));
       addResult('Upload (Mbps)',u.upMbps.toFixed(2));
       addResult('Ping (ms)',p.pingMs.toFixed(2));
       addResult('Jitter (ms)',p.jitterMs.toFixed(2));
+      addResult('Latency successful probes',p.pingSamples);
+      addResult('Latency failed probes',p.pingFailures);
+      addResult('Download measured bytes',down.bytes);
+      addResult('Download measured milliseconds',down.durationMs.toFixed(1));
+      addResult('Upload measured bytes',up.bytes);
+      addResult('Upload measured milliseconds',up.durationMs.toFixed(1));
+      addResult('Download/latency endpoint','speed.cloudflare.com');
+      addResult('Upload endpoint','Speedoodle /api/upload');
       addResult('Quality',qualityLabel(all));
       addResult('Score',scoreConnection(all));
-    }catch(e){ if(ver) ver.textContent='Test failed. Try again.'; console.error(e); }
-    setBusy(false);
+    }catch(e){ if(ver) ver.textContent='Test failed. Try again.'; if(badge)badge.textContent='Incomplete'; const method=$('measurementDetails');if(method)method.textContent='Incomplete test: '+(signal.aborted?'page hidden or test interrupted':'a measurement request failed or had insufficient samples')+'. No completed score.'; console.error(e); }
+    finally{activeTest=null;setBusy(false);if(busyEl)busyEl.textContent='Testing…';}
   }
 
   if(btn){ btn.addEventListener('click',runFullTest); }
+  window.addEventListener('pagehide',()=>activeTest?.abort());
+  if(document.addEventListener)document.addEventListener('visibilitychange',()=>{if(document.hidden)activeTest?.abort();});
   const csvBtn=$('metricsCsv');
   if(csvBtn){ csvBtn.addEventListener('click',()=>{ const txt=buildCSV(); const blob=new Blob([txt],{type:'text/csv'}); const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download='speedoodle-metrics.csv'; a.click(); URL.revokeObjectURL(url); }); }
 
