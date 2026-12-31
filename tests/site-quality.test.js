@@ -64,3 +64,13 @@ test('homepage descriptions accurately distinguish HTTP measurements and browser
  assert.match(s,/Main-thread long-task estimate/);
  assert.doesNotMatch(s,/CPU Usage:|strategically chosen|you can confidently host|verifies your provider/);
 });
+
+test('legacy FAQ static route serves the same corrected content as the canonical source',()=>{
+ const canonical=fs.readFileSync('public/faq/index.html');
+ const legacy=fs.readFileSync('public/faq.html');
+ assert.deepEqual(legacy,canonical,'keep both Vercel static FAQ entry points byte-identical');
+ const html=legacy.toString('utf8');
+ assert.match(html,/rel="canonical" href="https:\/\/www\.speedoodle\.com\/faq"/);
+ assert.match(html,/main Speedoodle test does not measure packet loss/);
+ assert.doesNotMatch(html,/Speedoodle reports persistent loss|pagead2\.googlesyndication\.com|adsbygoogle/);
+});
